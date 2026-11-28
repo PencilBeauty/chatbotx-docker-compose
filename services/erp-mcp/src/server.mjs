@@ -3,8 +3,11 @@ import { timingSafeEqual } from "node:crypto"
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js"
 import { z } from "zod"
-import { createErpClient, ErpUnavailableError, ErpRejectedError } from "./erp.mjs"
+import { createConsentLedger } from "./consent.mjs"
+import { createErpClient, ErpRejectedError, ErpUnavailableError } from "./erp.mjs"
 import { toRanges, weekdayOf } from "./slots.mjs"
+import { createBookingDesk } from "./booking.mjs"
+import { createBookingService } from "./booking-service.mjs"
 import { log } from "./log.mjs"
 
 const config = {
@@ -13,14 +16,37 @@ const config = {
   erpBaseUrl: requiredEnv("ERP_BASE_URL"),
   erpTenantId: requiredEnv("ERP_TENANT_ID"),
   erpTimeoutMs: Number(process.env.ERP_TIMEOUT_MS ?? 10000),
+  erpWriteTimeoutMs: Number(process.env.ERP_WRITE_TIMEOUT_MS ?? 20000),
+  bookingSource: process.env.ERP_BOOKING_SOURCE ?? "messenger",
+  privacyPolicyUrl: requiredEnv("PRIVACY_POLICY_URL"),
+  consentLogPath: process.env.CONSENT_LOG_PATH ?? "/data/consents.jsonl",
+  pendingTtlMs: Number(process.env.BOOKING_PENDING_TTL_MS ?? 1800000),
+  resultTtlMs: Number(process.env.BOOKING_RESULT_TTL_MS ?? 86400000),
   catalogCacheMs: Number(process.env.CATALOG_CACHE_MS ?? 300000),
   maxBodyBytes: 64 * 1024,
 }
 
 const erp = createErpClient(config)
 
-const ERP_UNAVAILABLE_TEXT =
-  "erp_unavailable: the salon system could not be reached. Tell the guest you cannot check this right now and offer to connect them with staff. Never say there are no free slots."
+const booking = createBookingService({
+  erp,
+  desk: createBookingDesk(config),
+  consents: createConsentLedger(config.consentLogPath),
+  bookingSource: config.bookingSource,
+  privacyPolicyUrl: config.privacyPolicyUrl,
+})
+
+const ERP_UNAVAILABLE = {
+  status: "erp_unavailable",
+  detail: "The salon system did not answer, so nothing is known about services, free times or bookings.",
+}
+
+const BOOKING_UNAVAILABLE = {
+  status: "erp_unavailable",
+  detail: "The salon system did not answer, so the booking is not confirmed. Calling create_booking again never creates a second booking.",
+}
+
+const PERSONAL_FIELDS = new Set(["full_name", "mobile"])
 
 function requiredEnv(name) {
   const value = process.env[name]
@@ -31,41 +57,44 @@ function requiredEnv(name) {
 }
 
 function result(payload) {
-  return { content: [{ type: "text", text: JSON.stringify(payload) }] }
+  return { content: [{ type: "text", text: JSON.stringify(payload) }], isError: payload.status === "erp_unavailable" }
 }
 
-function unavailable() {
-  return { content: [{ type: "text", text: ERP_UNAVAILABLE_TEXT }], isError: true }
+function redacted(args) {
+  return Object.fromEntries(
+    Object.entries(args ?? {}).map(([key, value]) => [key, PERSONAL_FIELDS.has(key) ? "[redacted]" : value]),
+  )
 }
 
-async function runTool(name, args, handler) {
+async function runTool(name, args, handler, unavailable = ERP_UNAVAILABLE) {
   const startedAt = Date.now()
+  const logged = redacted(args)
   try {
-    const output = await handler(args)
-    log("info", "tool_call", { tool: name, args, status: output.isError ? "error" : "ok", ms: Date.now() - startedAt })
-    return output
+    const payload = await handler(args)
+    log("info", "tool_call", { tool: name, args: logged, status: payload.status, ms: Date.now() - startedAt })
+    return result(payload.status === "erp_unavailable" ? unavailable : payload)
   } catch (error) {
     const status = error instanceof ErpUnavailableError ? "erp_unavailable" : "failed"
-    log("warn", "tool_call", { tool: name, args, status, ms: Date.now() - startedAt, error: error.message })
-    return unavailable()
+    log("warn", "tool_call", { tool: name, args: logged, status, ms: Date.now() - startedAt, error: error.message })
+    return result(unavailable)
   }
 }
 
 function buildServer() {
-  const server = new McpServer({ name: "pencil-erp", version: "1.0.0" })
+  const server = new McpServer({ name: "pencil-erp", version: "1.4.0" })
 
   server.registerTool(
     "list_services",
     {
       description:
-        "Bookable salon services with service_id and duration in minutes. Call when the guest asks what services exist or how long one takes, and to find the service_id before check_free_slots. No prices here.",
+        "Bookable salon services with service_id and duration_min. No prices.",
       inputSchema: {},
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     (args) =>
       runTool("list_services", args, async () => {
         const services = await erp.activeServices()
-        return result({ status: "ok", services })
+        return { status: "ok", services }
       }),
   )
 
@@ -73,14 +102,14 @@ function buildServer() {
     "list_branches",
     {
       description:
-        "Salon branches taking bookings, with branch_id (internal, never show it to the guest), address and opening hours. Call when the guest asks about branches, addresses, opening hours or the nearest branch, and to find the branch_id before check_free_slots. Guests often shorten branch names (street initials, missing accents).",
+        "Bookable branches: branch_id, name, address, hours, phone. Guests shorten names (street only, no accents).",
       inputSchema: {},
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     (args) =>
       runTool("list_branches", args, async () => {
         const branches = await erp.activeBranches()
-        return result({ status: "ok", branches })
+        return { status: "ok", branches }
       }),
   )
 
@@ -88,11 +117,11 @@ function buildServer() {
     "check_free_slots",
     {
       description:
-        "Free start times for one service at one branch on one date. Needs service_id (list_services), branch_id (list_branches), date as YYYY-MM-DD in salon local time, and the number of guests. Ask the guest only for what is missing; call again whenever any value changes. When replying, always state the date with its weekday (e.g. Sunday 29/11) so the guest can correct it, and never show service_id or branch_id. status: ok = offer the ranges (they are start times) and ask which suits the guest; no_slots = nothing free, suggest another day or branch; invalid = an id or the date was rejected, re-check them.",
+        "Free start-time ranges for one service, branch and date. status: ok = ranges; no_slots = none that day; invalid = id or date rejected (reason).",
       inputSchema: {
         service_id: z.number().int().positive(),
         branch_id: z.number().int().positive(),
-        date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("YYYY-MM-DD, salon local time"),
         guests: z.number().int().min(1).max(10),
       },
       annotations: { readOnlyHint: true, openWorldHint: false },
@@ -102,7 +131,7 @@ function buildServer() {
         try {
           const slots = await erp.freeSlots({ serviceId: service_id, branchId: branch_id, date, guests })
           const ranges = toRanges(slots)
-          return result({
+          return {
             status: ranges.length > 0 ? "ok" : "no_slots",
             service_id,
             branch_id,
@@ -110,14 +139,59 @@ function buildServer() {
             weekday: weekdayOf(date),
             guests,
             ranges,
-          })
+          }
         } catch (error) {
           if (error instanceof ErpRejectedError) {
-            return result({ status: "invalid", reason: error.message })
+            return { status: "invalid", reason: error.message }
           }
           throw error
         }
       }),
+  )
+
+  server.registerTool(
+    "prepare_booking",
+    {
+      description:
+        "Booking step 1/2. Re-checks the time is free and holds a summary for create_booking; writes nothing. Re-calling for the same mobile replaces it. status: ready = summary; already_booked = mobile has an active overlapping booking (booking); slot_taken = not free (free_ranges); invalid_contact = fields in invalid rejected (Vietnamese mobiles only); invalid = id or date rejected (reason).",
+      inputSchema: {
+        service_id: z.number().int().positive(),
+        branch_id: z.number().int().positive(),
+        date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("YYYY-MM-DD, salon local time"),
+        time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).describe("HH:MM start time"),
+        guests: z.number().int().min(1).max(10),
+        full_name: z.string().min(1).max(100),
+        mobile: z.string().min(1).max(20),
+        note: z
+          .string()
+          .max(300)
+          .optional()
+          .describe(
+            "For staff: what the guest said in this chat relevant to the visit (nail condition, allergies, preferred staff or design, past issues), brief, in their language. Their words only.",
+          ),
+        privacy_consent: z
+          .literal(true)
+          .describe(
+            `true only if the guest agreed here, after getting the privacy policy link ${config.privacyPolicyUrl}, that the salon uses their name and phone to make and manage bookings`,
+          ),
+      },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    (args) => runTool("prepare_booking", args, booking.prepare),
+  )
+
+  server.registerTool(
+    "create_booking",
+    {
+      description:
+        "Booking step 2/2: creates the booking held by the latest prepare_booking for this mobile. Repeats return the same booking, never a second. status: ok = booked (booking); slot_taken = time just taken, nothing booked; rejected = salon system refused, nothing booked (reason); expired = no summary held (none or older than 30 min).",
+      inputSchema: {
+        mobile: z.string().min(1).max(20),
+        guest_confirmed: z.literal(true).describe("true only if the guest's latest message clearly agrees to the latest summary"),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    (args) => runTool("create_booking", args, booking.create, BOOKING_UNAVAILABLE),
   )
 
   return server
