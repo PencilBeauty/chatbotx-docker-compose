@@ -81,7 +81,7 @@ async function runTool(name, args, handler, unavailable = ERP_UNAVAILABLE) {
 }
 
 function buildServer() {
-  const server = new McpServer({ name: "pencil-erp", version: "1.3.1" })
+  const server = new McpServer({ name: "pencil-erp", version: "1.4.0" })
 
   server.registerTool(
     "list_services",
@@ -102,7 +102,7 @@ function buildServer() {
     "list_branches",
     {
       description:
-        "Salon branches taking bookings, with branch_id, name, address, opening hours and phone. Guests often shorten branch names (street name only, missing accents).",
+        "Bookable branches: branch_id, name, address, hours, phone. Guests shorten names (street only, no accents).",
       inputSchema: {},
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
@@ -117,7 +117,7 @@ function buildServer() {
     "check_free_slots",
     {
       description:
-        "Free start times for one service at one branch on one date, as ranges of start times. status: ok = ranges has free start times; no_slots = nothing free that day; invalid = an id or the date was rejected, reason given.",
+        "Free start-time ranges for one service, branch and date. status: ok = ranges; no_slots = none that day; invalid = id or date rejected (reason).",
       inputSchema: {
         service_id: z.number().int().positive(),
         branch_id: z.number().int().positive(),
@@ -153,7 +153,7 @@ function buildServer() {
     "prepare_booking",
     {
       description:
-        "Step 1 of 2 to book. Re-checks that the start time is free and holds a booking summary for create_booking; it writes nothing to the salon system. Calling it again for the same mobile replaces the held summary. status: ready = summary held, details in summary; already_booked = this mobile already has an active booking at an overlapping time, details in booking; slot_taken = the time is not free, free_ranges has free start times; invalid_contact = the fields listed in invalid are not acceptable (only Vietnamese mobile numbers); invalid = an id or the date was rejected, reason given.",
+        "Booking step 1/2. Re-checks the time is free and holds a summary for create_booking; writes nothing. Re-calling for the same mobile replaces it. status: ready = summary; already_booked = mobile has an active overlapping booking (booking); slot_taken = not free (free_ranges); invalid_contact = fields in invalid rejected (Vietnamese mobiles only); invalid = id or date rejected (reason).",
       inputSchema: {
         service_id: z.number().int().positive(),
         branch_id: z.number().int().positive(),
@@ -167,12 +167,12 @@ function buildServer() {
           .max(300)
           .optional()
           .describe(
-            "For salon staff: what the guest said in this chat that staff should know for this visit (nail condition, allergies, preferred staff or design, past problems), briefly, in the guest's language. Only what the guest said.",
+            "For staff: what the guest said in this chat relevant to the visit (nail condition, allergies, preferred staff or design, past issues), brief, in their language. Their words only.",
           ),
         privacy_consent: z
           .literal(true)
           .describe(
-            `true only if the guest agreed in this chat that the salon uses their name and phone number to make and manage bookings, after being given the privacy policy link ${config.privacyPolicyUrl}`,
+            `true only if the guest agreed here, after getting the privacy policy link ${config.privacyPolicyUrl}, that the salon uses their name and phone to make and manage bookings`,
           ),
       },
       annotations: { readOnlyHint: true, openWorldHint: false },
@@ -184,10 +184,10 @@ function buildServer() {
     "create_booking",
     {
       description:
-        "Step 2 of 2: creates in the salon system the booking held by the latest prepare_booking for this mobile. Repeat calls return the same booking and never create a second one. status: ok = booked, details in booking; slot_taken = the time was just taken, nothing booked; rejected = the salon system refused, nothing booked, reason given; expired = no summary held for this mobile (never prepared or older than 30 minutes).",
+        "Booking step 2/2: creates the booking held by the latest prepare_booking for this mobile. Repeats return the same booking, never a second. status: ok = booked (booking); slot_taken = time just taken, nothing booked; rejected = salon system refused, nothing booked (reason); expired = no summary held (none or older than 30 min).",
       inputSchema: {
         mobile: z.string().min(1).max(20),
-        guest_confirmed: z.literal(true).describe("true only if the guest's latest message clearly agreed to the latest summary"),
+        guest_confirmed: z.literal(true).describe("true only if the guest's latest message clearly agrees to the latest summary"),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
