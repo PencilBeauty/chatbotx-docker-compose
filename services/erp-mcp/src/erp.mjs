@@ -2,11 +2,13 @@ export class ErpUnavailableError extends Error {}
 
 export class ErpRejectedError extends Error {}
 
+export class ErpNotFoundError extends ErpRejectedError {}
+
 export class ErpSlotTakenError extends Error {}
 
 const RETRYABLE_STATUS = new Set([502, 503, 504])
 
-const REJECTED_STATUS = new Set([400, 404, 409])
+const REJECTED_STATUS = new Set([400, 409])
 
 async function errorDetail(response) {
   const body = await response.json().catch(() => ({}))
@@ -32,8 +34,13 @@ export function createErpClient({ erpBaseUrl, erpTenantId, erpTimeoutMs, erpWrit
     if (response.ok) {
       return await response.json()
     }
+    if (response.status === 404) {
+      throw new ErpNotFoundError(`ERP found no such record (404): ${await errorDetail(response)}`)
+    }
     if (REJECTED_STATUS.has(response.status)) {
-      throw new ErpRejectedError(`ERP rejected the request (${response.status}): ${await errorDetail(response)}`)
+      const error = new ErpRejectedError(`ERP rejected the request (${response.status}): ${await errorDetail(response)}`)
+      error.status = response.status
+      throw error
     }
     if (response.status === 422) {
       throw new ErpSlotTakenError(`ERP refused the time (${response.status}): ${await errorDetail(response)}`)
@@ -59,6 +66,17 @@ export function createErpClient({ erpBaseUrl, erpTenantId, erpTimeoutMs, erpWrit
       }
     }
     throw lastError
+  }
+
+  async function write(path, options) {
+    try {
+      return await send(path, { ...options, timeoutMs: erpWriteTimeoutMs })
+    } catch (error) {
+      if (error instanceof ErpRejectedError || error instanceof ErpSlotTakenError || error instanceof ErpUnavailableError) {
+        throw error
+      }
+      throw new ErpUnavailableError(error.message)
+    }
   }
 
   async function cached(key, load) {
@@ -126,24 +144,20 @@ export function createErpClient({ erpBaseUrl, erpTenantId, erpTimeoutMs, erpWrit
       return body.slots ?? []
     },
 
-    createBooking: async (booking, idempotencyKey) => {
-      try {
-        return await send("/v1/public/bookings", {
-          method: "POST",
-          body: booking,
-          headers: { "X-Idempotency-Key": idempotencyKey },
-          timeoutMs: erpWriteTimeoutMs,
-        })
-      } catch (error) {
-        if (error instanceof ErpRejectedError || error instanceof ErpSlotTakenError || error instanceof ErpUnavailableError) {
-          throw error
-        }
-        throw new ErpUnavailableError(error.message)
-      }
-    },
+    createBooking: (booking, idempotencyKey) =>
+      write("/v1/public/bookings", { method: "POST", body: booking, headers: { "X-Idempotency-Key": idempotencyKey } }),
+
+    cancelBooking: (bookingCode, mobile) =>
+      write(`/v1/public/bookings/${encodeURIComponent(bookingCode)}/cancel`, { method: "PATCH", body: { mobile } }),
+
+    rescheduleBooking: (bookingCode, mobile, startTime) =>
+      write(`/v1/public/bookings/${encodeURIComponent(bookingCode)}/reschedule`, {
+        method: "PUT",
+        body: { mobile, start_time: startTime },
+      }),
 
     bookingsByMobile: async (mobile) => {
-      const page = await request(`/v1/public/bookings?${new URLSearchParams({ mobile, size: "20" })}`)
+      const page = await request(`/v1/public/bookings?${new URLSearchParams({ mobile, size: "5" })}`)
       return page.content ?? []
     },
   }

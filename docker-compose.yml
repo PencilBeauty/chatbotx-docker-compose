@@ -194,7 +194,7 @@ services:
   erp-mcp:
     <<: *network
     build: ./services/erp-mcp
-    image: pencil/erp-mcp:1.6.1
+    image: pencil/erp-mcp:1.7.1
     restart: unless-stopped
     environment:
       MCP_TOKEN: ${ERP_MCP_TOKEN:?set ERP_MCP_TOKEN in .env}

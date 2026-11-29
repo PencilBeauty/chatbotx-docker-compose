@@ -13,6 +13,20 @@ function todayIn(timeZone) {
   return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date())
 }
 
+export function nowIn(timeZone) {
+  const parts = new Intl.DateTimeFormat("sv-SE", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).format(new Date())
+  return parts.replace(" ", "T")
+}
+
 function toUtc(isoDate) {
   const [year, month, day] = isoDate.split("-").map(Number)
   return new Date(Date.UTC(year, month - 1, day))
