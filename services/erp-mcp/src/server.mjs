@@ -9,6 +9,7 @@ import { toRanges, weekdayOf } from "./slots.mjs"
 import { DAY_DESCRIPTION, DAY_PATTERN, resolveDay } from "./days.mjs"
 import { createBookingDesk } from "./booking.mjs"
 import { createBookingService } from "./booking-service.mjs"
+import { createManageService } from "./manage-service.mjs"
 import { log } from "./log.mjs"
 
 const config = {
@@ -38,6 +39,8 @@ const booking = createBookingService({
   privacyPolicyUrl: config.privacyPolicyUrl,
 })
 
+const manage = createManageService({ erp, salonTimeZone: config.salonTimeZone })
+
 const ERP_UNAVAILABLE = {
   status: "erp_unavailable",
   detail: "The salon system did not answer, so no salon data was read.",
@@ -47,6 +50,13 @@ const BOOKING_UNAVAILABLE = {
   status: "erp_unavailable",
   detail: "The salon system did not answer, so the booking is not confirmed. Calling create_booking again never creates a second booking.",
 }
+
+const CHANGE_UNAVAILABLE = {
+  status: "erp_unavailable",
+  detail: "The salon system did not answer, so the change is not confirmed. find_my_bookings shows the booking's current state.",
+}
+
+const BOOKING_CODE = z.string().min(1).max(40).describe("booking_code from find_my_bookings or given earlier in this chat")
 
 const PERSONAL_FIELDS = new Set(["full_name", "mobile"])
 
@@ -83,7 +93,7 @@ async function runTool(name, args, handler, unavailable = ERP_UNAVAILABLE) {
 }
 
 function buildServer() {
-  const server = new McpServer({ name: "pencil-erp", version: "1.6.1" })
+  const server = new McpServer({ name: "pencil-erp", version: "1.7.0" })
 
   server.registerTool(
     "list_services",
@@ -213,6 +223,57 @@ function buildServer() {
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     (args) => runTool("create_booking", args, booking.create, BOOKING_UNAVAILABLE),
+  )
+
+  server.registerTool(
+    "find_my_bookings",
+    {
+      description:
+        "The guest's upcoming bookings that can still be cancelled or moved, for the mobile they gave in this chat, soonest first, with service_id and branch_id for check_free_slots. status: ok = bookings; none = no upcoming booking for this mobile; invalid_contact = not a Vietnamese mobile.",
+      inputSchema: { mobile: z.string().min(1).max(20) },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    (args) => runTool("find_my_bookings", args, manage.find),
+  )
+
+  server.registerTool(
+    "cancel_booking",
+    {
+      description:
+        "Cancels one of the guest's bookings. status: ok = cancelled (booking); already_cancelled; not_found = this mobile has no booking with that code, say nothing about it; not_changeable = already started or done (booking_status); rejected = salon system refused, nothing changed (reason); invalid_contact.",
+      inputSchema: {
+        booking_code: BOOKING_CODE,
+        mobile: z.string().min(1).max(20),
+        guest_confirmed: z.literal(true).describe("true only if the guest's latest message clearly agrees to cancel this booking"),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+    },
+    (args) => runTool("cancel_booking", args, manage.cancel, CHANGE_UNAVAILABLE),
+  )
+
+  server.registerTool(
+    "reschedule_booking",
+    {
+      description:
+        "Moves one of the guest's bookings to a new day and time, same service, branch and guests. Re-checks the time is free first. status: ok = moved (booking, previous); slot_taken = not free, nothing changed (free_ranges that day); unchanged = already at that time; not_found = this mobile has no booking with that code, say nothing about it; not_changeable = already started or done (booking_status); rejected or invalid = nothing changed (reason); invalid_contact. Dates come back with their weekday (English name; say it in the guest's language).",
+      inputSchema: {
+        booking_code: BOOKING_CODE,
+        mobile: z.string().min(1).max(20),
+        day: z.string().regex(DAY_PATTERN).describe(DAY_DESCRIPTION),
+        time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).describe("HH:MM new start time"),
+        guest_confirmed: z
+          .literal(true)
+          .describe("true only if the guest's latest message clearly agrees to move this booking to this day and time"),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+    },
+    (args) =>
+      runTool(
+        "reschedule_booking",
+        args,
+        ({ day, ...rest }) => manage.reschedule({ ...rest, date: resolveDay(day, config.salonTimeZone) }),
+        CHANGE_UNAVAILABLE,
+      ),
   )
 
   return server
