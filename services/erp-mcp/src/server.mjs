@@ -6,6 +6,7 @@ import { z } from "zod"
 import { createConsentLedger } from "./consent.mjs"
 import { createErpClient, ErpRejectedError, ErpUnavailableError } from "./erp.mjs"
 import { toRanges, weekdayOf } from "./slots.mjs"
+import { DAY_DESCRIPTION, DAY_PATTERN, resolveDay } from "./days.mjs"
 import { createBookingDesk } from "./booking.mjs"
 import { createBookingService } from "./booking-service.mjs"
 import { log } from "./log.mjs"
@@ -23,6 +24,7 @@ const config = {
   pendingTtlMs: Number(process.env.BOOKING_PENDING_TTL_MS ?? 1800000),
   resultTtlMs: Number(process.env.BOOKING_RESULT_TTL_MS ?? 86400000),
   catalogCacheMs: Number(process.env.CATALOG_CACHE_MS ?? 300000),
+  salonTimeZone: process.env.SALON_TIME_ZONE ?? "Asia/Ho_Chi_Minh",
   maxBodyBytes: 64 * 1024,
 }
 
@@ -81,7 +83,7 @@ async function runTool(name, args, handler, unavailable = ERP_UNAVAILABLE) {
 }
 
 function buildServer() {
-  const server = new McpServer({ name: "pencil-erp", version: "1.5.0" })
+  const server = new McpServer({ name: "pencil-erp", version: "1.6.0" })
 
   server.registerTool(
     "list_services",
@@ -132,17 +134,18 @@ function buildServer() {
     "check_free_slots",
     {
       description:
-        "Free start-time ranges for one service, branch and date. status: ok = ranges; no_slots = none that day; invalid = id or date rejected (reason).",
+        "Free start-time ranges for one service, branch and day. Returns the resolved date and its weekday (English name; say it in the guest's language). status: ok = ranges; no_slots = none that day; invalid = id or date rejected (reason).",
       inputSchema: {
         service_id: z.number().int().positive(),
         branch_id: z.number().int().positive(),
-        date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("YYYY-MM-DD, salon local time"),
+        day: z.string().regex(DAY_PATTERN).describe(DAY_DESCRIPTION),
         guests: z.number().int().min(1).max(10),
       },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     (args) =>
-      runTool("check_free_slots", args, async ({ service_id, branch_id, date, guests }) => {
+      runTool("check_free_slots", args, async ({ service_id, branch_id, day, guests }) => {
+        const date = resolveDay(day, config.salonTimeZone)
         try {
           const slots = await erp.freeSlots({ serviceId: service_id, branchId: branch_id, date, guests })
           const ranges = toRanges(slots)
@@ -168,11 +171,11 @@ function buildServer() {
     "prepare_booking",
     {
       description:
-        "Booking step 1/2. Re-checks the time is free and holds a summary for create_booking; writes nothing. Re-calling for the same mobile replaces it. status: ready = summary; already_booked = mobile has an active overlapping booking (booking); slot_taken = not free (free_ranges); invalid_contact = fields in invalid rejected (Vietnamese mobiles only); invalid = id or date rejected (reason).",
+        "Booking step 1/2. Re-checks the time is free and holds a summary for create_booking; writes nothing. Re-calling for the same mobile replaces it. status: ready = summary; already_booked = mobile has an active overlapping booking (booking); slot_taken = not free (free_ranges); invalid_contact = fields in invalid rejected (Vietnamese mobiles only); invalid = id or date rejected (reason). Dates come back with their weekday (English name; say it in the guest's language).",
       inputSchema: {
         service_id: z.number().int().positive(),
         branch_id: z.number().int().positive(),
-        date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("YYYY-MM-DD, salon local time"),
+        day: z.string().regex(DAY_PATTERN).describe(DAY_DESCRIPTION),
         time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).describe("HH:MM start time"),
         guests: z.number().int().min(1).max(10),
         full_name: z.string().min(1).max(100),
@@ -192,7 +195,10 @@ function buildServer() {
       },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
-    (args) => runTool("prepare_booking", args, booking.prepare),
+    (args) =>
+      runTool("prepare_booking", args, ({ day, ...rest }) =>
+        booking.prepare({ ...rest, date: resolveDay(day, config.salonTimeZone) }),
+      ),
   )
 
   server.registerTool(
