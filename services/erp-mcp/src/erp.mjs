@@ -157,7 +157,7 @@ export function createErpClient({ erpBaseUrl, erpTenantId, erpTimeoutMs, erpWrit
       }),
 
     bookingsByMobile: async (mobile) => {
-      const page = await request(`/v1/public/bookings?${new URLSearchParams({ mobile, size: "20" })}`)
+      const page = await request(`/v1/public/bookings?${new URLSearchParams({ mobile, size: "5" })}`)
       return page.content ?? []
     },
   }

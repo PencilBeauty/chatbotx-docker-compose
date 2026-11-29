@@ -93,7 +93,7 @@ async function runTool(name, args, handler, unavailable = ERP_UNAVAILABLE) {
 }
 
 function buildServer() {
-  const server = new McpServer({ name: "pencil-erp", version: "1.7.0" })
+  const server = new McpServer({ name: "pencil-erp", version: "1.7.1" })
 
   server.registerTool(
     "list_services",
