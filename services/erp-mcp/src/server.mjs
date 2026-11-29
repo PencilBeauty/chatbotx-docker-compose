@@ -38,7 +38,7 @@ const booking = createBookingService({
 
 const ERP_UNAVAILABLE = {
   status: "erp_unavailable",
-  detail: "The salon system did not answer, so nothing is known about services, free times or bookings.",
+  detail: "The salon system did not answer, so no salon data was read.",
 }
 
 const BOOKING_UNAVAILABLE = {
@@ -81,7 +81,7 @@ async function runTool(name, args, handler, unavailable = ERP_UNAVAILABLE) {
 }
 
 function buildServer() {
-  const server = new McpServer({ name: "pencil-erp", version: "1.4.0" })
+  const server = new McpServer({ name: "pencil-erp", version: "1.5.0" })
 
   server.registerTool(
     "list_services",
@@ -95,6 +95,21 @@ function buildServer() {
       runTool("list_services", args, async () => {
         const services = await erp.activeServices()
         return { status: "ok", services }
+      }),
+  )
+
+  server.registerTool(
+    "list_prices",
+    {
+      description:
+        "Salon price list: items with VND prices, per item (not per bookable service), same at every branch.",
+      inputSchema: {},
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    (args) =>
+      runTool("list_prices", args, async () => {
+        const prices = await erp.activePrices()
+        return { status: "ok", prices }
       }),
   )
 

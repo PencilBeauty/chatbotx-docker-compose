@@ -85,6 +85,21 @@ export function createErpClient({ erpBaseUrl, erpTenantId, erpTimeoutMs, erpWrit
           }))
       }),
 
+    activePrices: () =>
+      cached("prices", async () => {
+        const items = []
+        for (let page = 0, last = false; !last; page += 1) {
+          const query = new URLSearchParams({ size: "100", page: String(page) })
+          const body = await request(`/v1/public/offering-variants?${query}`)
+          items.push(...body.content)
+          last = body.last ?? true
+        }
+        return items
+          .filter((item) => item.status === "ACTIVE" && item.price != null)
+          .map((item) => ({ name: item.name, price_vnd: Number(item.price), category: item.category?.name }))
+          .sort((a, b) => (a.category ?? "").localeCompare(b.category ?? "") || a.price_vnd - b.price_vnd)
+      }),
+
     activeBranches: () =>
       cached("branches", async () => {
         const page = await request("/v1/public/branches")
