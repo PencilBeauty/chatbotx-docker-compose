@@ -1,0 +1,71 @@
+{
+  "tags": ["interested", "booked", "declined"],
+  "aiActions": {
+    "_where": "AI Agent PencilNails Chatbot → AI Actions",
+    "rules": [
+      {
+        "when": "The guest asks about services, prices, free times or booking, or shares a nail design they like, and has not booked in this chat.",
+        "actions": [{ "type": "add_tag", "tag": "interested" }]
+      },
+      {
+        "when": "The guest's latest message clearly agrees to the booking summary you just sent.",
+        "actions": [{ "type": "add_tag", "tag": "booked" }]
+      },
+      {
+        "when": "The guest clearly says they don't want to book, or asks not to get more messages.",
+        "actions": [{ "type": "add_tag", "tag": "declined" }]
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "follow-up-1",
+      "steps": [
+        {
+          "type": "condition",
+          "all": [
+            { "field": "Last interaction (minutes ago)", "operator": ">=", "value": 110 },
+            { "field": "Last interaction (minutes ago)", "operator": "<=", "value": 1380 }
+          ],
+          "false": "end"
+        },
+        {
+          "type": "sendMessage",
+          "text": "Dạ em là trợ lý AI của Pencil Nails ạ. Anh/chị còn muốn đặt lịch không ạ? Anh/chị nhắn ngày và giờ tiện, em kiểm tra chỗ trống và giữ chỗ liền nha."
+        }
+      ]
+    },
+    {
+      "name": "follow-up-2",
+      "steps": [
+        {
+          "type": "condition",
+          "all": [
+            { "field": "Last interaction (minutes ago)", "operator": ">=", "value": 110 },
+            { "field": "Last interaction (minutes ago)", "operator": "<=", "value": 1380 }
+          ],
+          "false": "end"
+        },
+        {
+          "type": "sendMessage",
+          "text": "Dạ em chào anh/chị lần nữa ạ. Nếu anh/chị vẫn muốn làm móng, chỉ cần nhắn ngày giờ mong muốn, em kiểm tra chỗ trống và giữ chỗ trong chat luôn. Anh/chị không cần nữa thì cứ bỏ qua tin này nha."
+        }
+      ]
+    }
+  ],
+  "sequence": {
+    "name": "follow-up-24h",
+    "_sendTime": "UTC: the worker runs in UTC and sequences have no time zone. 02:00-14:00 UTC = 09:00-21:00 Vietnam.",
+    "steps": [
+      { "order": 1, "delay": { "hours": 2 }, "sendTime": { "start": "02:00", "end": "14:00", "days": "all" }, "flow": "follow-up-1" },
+      { "order": 2, "delay": { "hours": 18 }, "sendTime": { "start": "02:00", "end": "14:00", "days": "all" }, "flow": "follow-up-2" }
+    ]
+  },
+  "triggers": [
+    { "name": "follow-up start", "event": "Tag Applied", "tag": "interested", "actions": [{ "type": "Add Sequence", "sequence": "follow-up-24h" }] },
+    { "name": "follow-up stop: booked", "event": "Tag Applied", "tag": "booked", "actions": [{ "type": "Remove Sequence", "sequence": "follow-up-24h" }] },
+    { "name": "follow-up stop: declined", "event": "Tag Applied", "tag": "declined", "actions": [{ "type": "Remove Sequence", "sequence": "follow-up-24h" }] },
+    { "name": "follow-up stop: staff", "event": "Conversation transferred to human", "actions": [{ "type": "Remove Sequence", "sequence": "follow-up-24h" }] },
+    { "name": "follow-up stop: unsubscribed", "event": "Contact Unsubscribed From Broadcast", "actions": [{ "type": "Remove Sequence", "sequence": "follow-up-24h" }] }
+  ]
+}
