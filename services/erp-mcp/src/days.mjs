@@ -7,7 +7,7 @@ export const DAY_PATTERN = new RegExp(
 )
 
 export const DAY_DESCRIPTION =
-  "The day the guest means, as they said it: today | tomorrow | day_after | a weekday (e.g. friday = the nearest one from today) | next_week <weekday> (that weekday in the week after this one, weeks start Monday) | YYYY-MM-DD for an explicit date. The salon clock resolves it; use the returned date and weekday."
+  "The day the guest means, as they said it: today | tomorrow | day_after | a weekday (e.g. friday = the nearest one from today) | next_week <weekday> (that weekday in the week after this one, weeks start Monday) | YYYY-MM-DD for an explicit date. Some languages name weekdays by number with their own counting; convert by that language's convention. The salon clock resolves it; use the returned date and weekday."
 
 function todayIn(timeZone) {
   return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date())
