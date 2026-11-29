@@ -15,6 +15,8 @@ x-environment: &common-vars
   BETTER_AUTH_SECRET: VLu1KcS63DTTnZU3Dh/ykI9Ld26YQXy/1IMJdZf/kHI=
   BETTER_AUTH_URL: ${BETTER_AUTH_URL}
   DATABASE_URL: postgresql://chatbotx:secretkey@postgres:5432/chatbotx?schema:public
+  DATABASE_POOL_MAX: ${DATABASE_POOL_MAX:-8}
+  SHARD_POOL_MAX: ${SHARD_POOL_MAX:-4}
   ENCRYPTION_KEY: 51112f8099c4597dff033d2d94c2f4bde95802d3027ecd0944b7647a8861e53e
   JAVASCRIPT_EXECUTOR_URL: http://javascript-executor:3210
   JAVASCRIPT_EXECUTOR_TOKEN: ${JAVASCRIPT_EXECUTOR_TOKEN:-change-me-in-production-at-least-32-chars}
@@ -59,7 +61,7 @@ services:
       - "5432:5432"
     volumes:
       - db-data:/home/postgres/pgdata
-    command: [ "postgres", "-c", "log_statement=${POSTGRES_LOG_STATEMENT:-none}" ]
+    command: [ "postgres", "-c", "log_statement=${POSTGRES_LOG_STATEMENT:-none}", "-c", "max_connections=${POSTGRES_MAX_CONNECTIONS:-50}" ]
     environment:
       - POSTGRES_DB=${POSTGRES_DB:-chatbotx}
       - POSTGRES_USER=${POSTGRES_USER:-chatbotx}
