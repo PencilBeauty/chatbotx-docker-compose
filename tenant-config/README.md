@@ -4,6 +4,7 @@ Source of truth for the salon AI config on the self-hosted ChatbotX stack. Not i
 
 ## Files
 - `ai-agents/salon.json` — AI Agent spec. Agents are not importable: copy `prompt` into the agent System Message; Tools = `_tools`.
+- `follow-up/follow-up.json` — follow-up for guests who showed interest but did not book: tags, the agent's AI Actions rules, 2 message flows, the sequence and its triggers. Built by hand in the UI from this file.
 
 ## Current state (2026-11-28)
 - Agent model: `anthropic/claude-haiku-5.5` through OpenRouter, set up as an OpenAI Compatible integration (base URL `https://openrouter.ai/api/v1`) because ChatbotX's built-in OpenRouter provider only offers a fixed model list. Groq's free tier (8K tokens per minute, 200K per day) ran out within one booking turn, and its paid tier was closed to new sign-ups. OpenRouter account settings: Zero Data Retention on for "All other models" (ZDR only), every data-training option off, provider Crusoe ignored (it returned the model's reasoning as the reply text). The model must read images, because the Image Reader system tool runs on the agent's own model. `openai/gpt-oss-120b` is text-only. `qwen/qwen3.7-flash` has no ZDR provider. `openai/gpt-5-nano` spent the whole 2048-token output budget on reasoning and returned nothing, and ChatbotX cannot set reasoning effort for an OpenAI Compatible model.
@@ -22,6 +23,22 @@ Source of truth for the salon AI config on the self-hosted ChatbotX stack. Not i
 1. VPS `.env`: `ERP_MCP_TOKEN=<random>`; `docker compose -p chatbotx up -d --build erp-mcp`.
 2. ChatbotX → MCP Servers → + Create: Name `pencil_erp`, URL `http://erp-mcp:8080/mcp`, Auth Token = `ERP_MCP_TOKEN` → Get Tools → select all tools → Confirm.
 3. Agent → Tools: add the `pencil_erp` server (after a tool change in `erp-mcp`, run Get Tools again).
+
+## Follow-up (once)
+Order matters: each step points at something made in the step before.
+1. Contacts → Tags: create `interested`, `booked`, `declined`.
+2. Flows: create `follow-up-1` and `follow-up-2`, each a Condition step (both rules, "all") whose true branch sends the message text from the file; the false branch ends.
+3. Sequences: create `follow-up-24h` with the two steps (delay, Send time window, flow).
+4. Triggers: create the five triggers.
+5. AI Agent → AI Actions: add the three rules.
+
+Why it is built this way:
+- AI Actions, not AI Functions: AI Functions run their flow asynchronously and return `""`; AI Actions are native rules on the agent that tag the contact during the reply, and a newly applied tag fires the `Tag Applied` trigger.
+- Send time is in UTC because the worker runs in UTC and a sequence has no time zone (02:00-14:00 UTC = 09:00-21:00 Vietnam). A step that falls outside the window waits for the next window.
+- Each message flow first checks "Last interaction (minutes ago)", which is the time since the guest's last message. At least 110 minutes means the guest is not mid-chat, so a guest who replied does not get a nudge on top of the agent's answer. At most 1380 minutes (23 hours) keeps the message inside Messenger's 24-hour window; a step pushed later by the send window sends nothing.
+- A tag fires its trigger only when it is newly applied, so a guest already tagged `interested` from an earlier visit does not start the sequence again.
+- `booked` is applied when the guest says yes to the summary, before `create_booking` returns; if that booking then fails, the follow-up has already stopped.
+- Funnel numbers: the contact counts of the `interested` and `booked` tags.
 
 ## Apply a change
 1. Agent: copy `ai-agents/salon.json` `prompt` into the System Message; set Tools from `_tools`.
