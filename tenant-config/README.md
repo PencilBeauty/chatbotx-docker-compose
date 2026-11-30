@@ -7,6 +7,7 @@ Source of truth for the salon AI config on the self-hosted ChatbotX stack. Not i
 - `pricing.md` — how the salon prices a set (printed menu + ERP price list) and how `estimate_price` prices a guest's photo, with the measured accuracy.
 - `follow-up/follow-up.json` — follow-up for guests who showed interest but did not book: tags, the agent's AI Actions rules, 2 message flows, the sequence and its triggers. Built by hand in the UI from this file.
 - `non-booking/non-booking.json` — messages that are not bookings: nails the salon did that broke (tag `repair`, then staff take over) and job seekers (tag `applicant`, link to the job form). Both stop the follow-up. Built by hand in the UI from this file.
+- `knowledge/faq.md` — salon FAQ for the agent's Knowledge (amenities, parking, products, hygiene, policies, payment). The salon owner writes the answers; only answered questions are uploaded.
 
 ## Current state (2026-11-28)
 - Agent model: `anthropic/claude-haiku-5.5` through OpenRouter, set up as an OpenAI Compatible integration (base URL `https://openrouter.ai/api/v1`) because ChatbotX's built-in OpenRouter provider only offers a fixed model list. Groq's free tier (8K tokens per minute, 200K per day) ran out within one booking turn, and its paid tier was closed to new sign-ups. OpenRouter account settings: Zero Data Retention on for "All other models" (ZDR only), every data-training option off, provider Crusoe ignored (it returned the model's reasoning as the reply text). The model must read images, because the Image Reader system tool runs on the agent's own model. `openai/gpt-oss-120b` is text-only. `qwen/qwen3.7-flash` has no ZDR provider. `openai/gpt-5-nano` spent the whole 2048-token output budget on reasoning and returned nothing, and ChatbotX cannot set reasoning effort for an OpenAI Compatible model.
@@ -53,6 +54,13 @@ The worker is `1.23.0-pencil.5`: Image Reader's output limit is 4096 tokens inst
 4. Agent Tools keep `Connect user to Human`: the repair handoff uses it, because AI Actions cannot hand over a conversation.
 
 Why: a guest with broken nails or a job seeker should not get the "still want to book?" nudge. ChatbotX's own handoff policy says to hand over only when the guest asks or the bot is stuck, so the prompt names the repair case explicitly.
+
+## Knowledge (once, and after each FAQ change)
+1. Fill the answers in `knowledge/faq.md`, delete the questions still empty, update the "Cập nhật" line.
+2. AI Agents → Knowledge: delete the old FAQ file, upload the new one, wait until it is processed.
+3. Agent → Tools: select the FAQ file.
+
+Why: prices, free times, services and branches come live from the ERP, so the FAQ never repeats them (a copy would go stale and contradict the ERP). Knowledge search needs an embedding provider: ChatbotX v1.23.0 embeds only with an OpenAI or Gemini integration (`packages/ai/src/server/embedding-model.ts`), so it uses the Gemini integration that is connected to unlock AI Agents. The search query the agent writes (from the guest's question) is sent to Gemini for embedding.
 
 ## Apply a change
 1. Agent: copy `ai-agents/salon.json` `prompt` into the System Message; set Tools from `_tools`.
