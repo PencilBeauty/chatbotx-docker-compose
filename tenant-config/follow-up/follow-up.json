@@ -62,10 +62,10 @@
     ]
   },
   "triggers": [
-    { "name": "follow-up start", "event": "Tag Applied", "tag": "interested", "actions": [{ "type": "Add Sequence", "sequence": "follow-up-24h" }] },
-    { "name": "follow-up stop: booked", "event": "Tag Applied", "tag": "booked", "actions": [{ "type": "Remove Sequence", "sequence": "follow-up-24h" }] },
-    { "name": "follow-up stop: declined", "event": "Tag Applied", "tag": "declined", "actions": [{ "type": "Remove Sequence", "sequence": "follow-up-24h" }] },
-    { "name": "follow-up stop: staff", "event": "Conversation transferred to human", "actions": [{ "type": "Remove Sequence", "sequence": "follow-up-24h" }] },
-    { "name": "follow-up stop: unsubscribed", "event": "Contact Unsubscribed From Broadcast", "actions": [{ "type": "Remove Sequence", "sequence": "follow-up-24h" }] }
+    { "name": "interested", "event": "Tag Applied", "tag": "interested", "actions": [{ "type": "Add Sequence", "sequence": "follow-up-24h" }] },
+    { "name": "booked", "event": "Tag Applied", "tag": "booked", "actions": [{ "type": "Remove Sequence", "sequence": "follow-up-24h" }] },
+    { "name": "declined", "event": "Tag Applied", "tag": "declined", "actions": [{ "type": "Remove Sequence", "sequence": "follow-up-24h" }] },
+    { "name": "Conversation transferred to human", "event": "Conversation transferred to human", "actions": [{ "type": "Remove Sequence", "sequence": "follow-up-24h" }] },
+    { "name": "Contact Unsubscribed From Broadcast", "event": "Contact Unsubscribed From Broadcast", "actions": [{ "type": "Remove Sequence", "sequence": "follow-up-24h" }] }
   ]
 }

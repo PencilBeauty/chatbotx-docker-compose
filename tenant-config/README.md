@@ -32,7 +32,7 @@ Order matters: each step points at something made in the step before.
 1. Contacts → Tags: create `interested`, `booked`, `declined`.
 2. Flows: create `follow-up-1` and `follow-up-2`, each a Condition step (both rules, "all") whose true branch sends the message text from the file; the false branch ends.
 3. Sequences: create `follow-up-24h` with the two steps (delay, Send time window, flow).
-4. Triggers: create the five triggers.
+4. Triggers: create the five triggers, each named after the tag or event that fires it.
 5. AI Agent → AI Actions: add the three rules.
 
 Why it is built this way:
@@ -48,7 +48,7 @@ The worker is `1.23.0-pencil.5`: Image Reader's output limit is 4096 tokens inst
 
 ## Non-booking (once)
 1. Contacts → Tags: create `repair`, `applicant`.
-2. Triggers: create the two triggers in `non-booking/non-booking.json` (each removes the `follow-up-24h` sequence).
+2. Triggers: create `repair` and `applicant` from `non-booking/non-booking.json`, named after their tag (each removes the `follow-up-24h` sequence).
 3. AI Agent → AI Actions: add the two rules; edit the `interested` rule to the text in `follow-up/follow-up.json`.
 4. Agent Tools keep `Connect user to Human`: the repair handoff uses it, because AI Actions cannot hand over a conversation.
 
