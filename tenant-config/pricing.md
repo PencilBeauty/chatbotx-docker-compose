@@ -2,51 +2,38 @@
 
 Read from the prod price list (`GET https://pencilnails.com/api/v1/public/offering-variants`, tenant `75b3169d-54da-4b54-b531-3a06996ba54e`) on 2026-11-30: 112 items, all ACTIVE, none linked to a bookable service (`service_id` is null). The agent reads the same list through `list_prices`. Nonprod has about 24 items, several of them junk (for example "French 160k" and "Cắt tóc nữ" under nails), so do not infer pricing rules from nonprod.
 
-## A set is priced in layers
+## The salon's printed menu (source of truth for how prices apply)
 
-| Layer | ERP category | Main items (full set) |
+The printed Pencil Nails menu has three groups, each with its own unit:
+
+| Group | Unit | Items |
 |---|---|---|
-| 1. Remove old nails (only if the guest has some) | Nail Care | Phá gel 30k, Phá Gel Ít 20k, Phá móng úp 40k, Phá móng đắp 50k |
-| 2. Prep | Nail Care | Cắt da tạo form tay 30k, chân 40k; Sửa dũa form 10k |
-| 3. Color base (pick one) | Nail Care | Sơn Gel 100k, Sơn Thạch 120k, Sơn Nhũ Flash 120k, Sơn Mắt mèo 150k |
-| 3b. Strengthen natural nails (optional) | Nail Care | Cứng móng tạo cầu ngắn 50k, vừa 65k, dài 80k |
-| 4. Length (extensions only) | Nail Tip | Úp móng gel 120k, Úp móng dài 200k, Đắp gel móng thật 180k, Nối móng đắp gel 250k, Dual Form 250k, Phụ thu đắp móng dài 100k; Refill úp 80k, gel 150k; Gắn nailbox keo 50k, gel 80k |
-| 5. Decoration | Design | see below |
-| Other | Pedicure, Chăm Sóc Mi | Chà gót 150k, Uốn mi 200k |
+| Nail Care | per set | Sạch da - chỉnh form tay 30, chân 40, nam 50; Phá Gel 30; Phá móng úp 40; Phá móng đắp 50; Cứng móng tạo cầu 50-80 (by length); **Sơn Gel 100, Sơn Gel Thạch 120, Sơn Gel Nhũ Flash 120, Sơn Gel Mắt mèo 150**; Chà gót chuyên sâu 150 |
+| Nail Art | **per nail** | Vẽ Design 5-50; Vẽ Gel trong suốt 10; Vẽ Gel tráng gương 10-20; Vẽ loang / Vân đá 10-30; Mắt mèo không nền 5; **French / Ombre / Tráng gương 10**; Dán Sticker 5-30; Đính Charm, đá, phụ kiện 5-30; Ẩn phụ kiện 15-20; In gấm 20; Sơn trên 2 màu (+) 10; Nặn thú nổi 30-70 |
+| Nail Extension | per set | Úp móng Gel 120; Refill móng úp 80; Nối móng đắp Gel 250; Dual Form 250; Đắp Gel móng thật 180; Refill móng Gel 150 |
 
-Most layers also have a single-nail item ("lẻ ngón"): Sơn Gel Lẻ 12k, Sơn Thạch Lẻ 15k, Úp móng gel lẻ ngón 15k, Đắp gel lẻ ngón 20-30k, Cứng móng lẻ ngón 10k, Sơn Mắt Mèo lẻ ngón 15k.
+The four colors are all gel polish: Sơn Gel is the plain opaque one, used whenever the base is not jelly (Thạch), flash glitter (Nhũ Flash) or cat eye (Mắt mèo).
 
-Words: "úp móng" = a pre-shaped tip glued or gelled onto the natural nail, one way to extend. "Đắp" = building length with gel or acrylic on a form. "Nailbox" = a ready-made press-on set.
+The ERP price list (`list_prices`, 112 items) holds the same prices with other names and units mixed in: set items for nail art exist ("Tráng Gương/French/Ombre Full" 100 = 10 per nail x 10, "Mắt Mèo Design full bộ" 80), per-nail tiers are separate items ("Vẽ design 5k" ... "Vẽ design 150"), and some per-nail items do not say so ("Ombre" 10k, "French" 10k).
 
-## Decoration (Design, 73 items) comes in two kinds
-
-- Full-set effects, priced once: Tráng Gương/French/Ombre Full 100k (long nails 150k), Mắt Mèo Design full bộ 80k, Nailbox 280k or 400k.
-- Decoration amounts with the price in the item name: Vẽ design 5k up to 150k, Đính đá 3k or 5k, charm or đá khối 10-30k, Nặn hoa nổi 20-40k, Sticker 5-30k, French 10k, Mắt mèo design 8k. Staff use them as one amount for the decoration of the whole set, picked by how much decoration there is ("Vẽ 40", "Nơ 50"), not as a per-nail price. A few are per nail in practice (single stones), but staff quote the total.
-
-## Estimate formula used by the agent (SCRUM-401)
-
-Staff quote the design straight away and do not ask about length first:
+## Estimate formula (SCRUM-401)
 
 ```
-tạm tính = color base + full-set effects + decoration (one amount for the set)
-         + length, when the set clearly needs extensions or the guest says so (extension item for that length),
-           or cứng móng when the guest keeps long natural nails
-note line (not in the total) = "from" prices of the extras not added: cắt da, úp/nối, cứng móng, phá gel / phá móng cũ
+tạm tính = color base (one set item)
+         + for each nail-art effect: price per nail x nails it is on (10 = every nail; use the full-set item when one exists)
+         + extension set item, when the nails look clearly extended or the guest says so (default Úp móng Gel 120)
+note line (not in the total) = "from" prices of extras not added: sạch da, extensions, cứng móng, phá gel / phá móng
 ```
 
-Product decision (2026-12-01): extras always show as a note line so the guest sees them, but only a likely extension goes into the total. Staff quotes sometimes leave length out even for long nails (see the first case below), so a length line in the total can make the bot's tạm tính higher than a staff quote.
+## Ground truth: staff quotes
 
-Ground truth from staff replies on Messenger:
-- 2026-11-16, long almond cat-eye ombre photo, "Mẫu này bnhiu á shop" → "thạch ombre 220, mắt mèo trong 80, tổng 300". That is Sơn Thạch 120k + Tráng Gương/French/Ombre Full 100k + Mắt Mèo Design full bộ 80k. No length line, although the nails in the photo are long.
-- 2026-11-16, natural medium-length cat-eye photo, "mẫu này k úp móng giá bn" → "cứng móng 50, mắt mèo 150" (200k). The guest named natural nails, so staff added cứng móng; cat eye was the color itself (Sơn Mắt mèo 150k).
+Labels for 20 photos are in `core-ai/tmp/pricing-cases/cases.xlsx` (not in git: guest photos). Every staff quote fits the formula:
+- "Thạch 120, Ombre 100, Mắt mèo 80, Tráng gương 100 = 400": jelly base + three effects on all 10 nails (10, 8 and 10 per nail).
+- "Úp 120, Thạch 120, Mèo 16, Ombre 40, Sao + chấm bi 40 = 336": extension + jelly + cat eye on 2 nails + ombre on 4 nails + art on a few nails.
+- "Mắt mèo 150, Design 240 = 390": cat-eye base + drawings summed over the nails.
+- Staff almost never quote Sơn Gel 100: most photos guests send are jelly or cat eye. Cuticle care is not added (one old quote did). Whether a long set is extended is not always visible: staff added Úp 120 to 8 of 20 photos.
 
-- 2026-09-21, two Pencil posts, "2 bộ này bnhiu á shop": white pearl set → "Mắt mèo 150, French nhũ 120, Nơ 50, tổng 320"; brown star-and-dots set → "Mắt mèo 150, Vẽ 40, tổng 190". The bot first read both as plain gel + ombre (200k each) and left decoration out of the total; cat eye is the most common base and decoration is always in the total.
-
-Cat eye has two prices: as the color base (Sơn Mắt mèo 150k) or as a layer over another base (Mắt Mèo Design full bộ 80k, "mắt mèo trong").
-
-"Cứng móng tạo cầu" = a hard builder gel overlay with an apex on natural nails, so they hold their length and shape (ngắn 50k, vừa 65k, dài 80k). Cuticle care (cắt da) is not added to photo quotes. Feet use the foot items (Cứng Móng Chân 50k, Cắt da tạo form chân 40k).
-
-The agent asks Image Reader specifically for the color base, French, ombre, glitter and decoration, because a generic "describe this photo" read a cat-eye shimmer as ombre.
+"Cứng móng tạo cầu" = a hard builder gel overlay with an apex on natural nails, so they hold their length and shape. Feet use the foot items.
 
 ## Gaps in the ERP data
 
