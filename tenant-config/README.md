@@ -6,6 +6,7 @@ Source of truth for the salon AI config on the self-hosted ChatbotX stack. Not i
 - `ai-agents/salon.json` — AI Agent spec. Agents are not importable: copy `prompt` into the agent System Message; Tools = `_tools`.
 - `pricing.md` — how the salon prices a set (printed menu + ERP price list) and how `estimate_price` prices a guest's photo, with the measured accuracy.
 - `follow-up/follow-up.json` — follow-up for guests who showed interest but did not book: tags, the agent's AI Actions rules, 2 message flows, the sequence and its triggers. Built by hand in the UI from this file.
+- `non-booking/non-booking.json` — messages that are not bookings: nails the salon did that broke (tag `repair`, then staff take over) and job seekers (tag `applicant`, link to the job form). Both stop the follow-up. Built by hand in the UI from this file.
 
 ## Current state (2026-11-28)
 - Agent model: `anthropic/claude-haiku-5.5` through OpenRouter, set up as an OpenAI Compatible integration (base URL `https://openrouter.ai/api/v1`) because ChatbotX's built-in OpenRouter provider only offers a fixed model list. Groq's free tier (8K tokens per minute, 200K per day) ran out within one booking turn, and its paid tier was closed to new sign-ups. OpenRouter account settings: Zero Data Retention on for "All other models" (ZDR only), every data-training option off, provider Crusoe ignored (it returned the model's reasoning as the reply text). The model must read images, because the Image Reader system tool runs on the agent's own model. `openai/gpt-oss-120b` is text-only. `qwen/qwen3.7-flash` has no ZDR provider. `openai/gpt-5-nano` spent the whole 2048-token output budget on reasoning and returned nothing, and ChatbotX cannot set reasoning effort for an OpenAI Compatible model.
@@ -44,6 +45,14 @@ Why it is built this way:
 
 ## Image Reader and reasoning models
 The worker is `1.23.0-pencil.5`: Image Reader's output limit is 4096 tokens instead of 800, because Claude Haiku 5.5 spends 800 tokens thinking and then returns no text ("analysis too_small", the bot says it can't read the photo). The agent's Max output tokens is 4096 for the same reason.
+
+## Non-booking (once)
+1. Contacts → Tags: create `repair`, `applicant`.
+2. Triggers: create the two triggers in `non-booking/non-booking.json` (each removes the `follow-up-24h` sequence).
+3. AI Agent → AI Actions: add the two rules; edit the `interested` rule to the text in `follow-up/follow-up.json`.
+4. Agent Tools keep `Connect user to Human`: the repair handoff uses it, because AI Actions cannot hand over a conversation.
+
+Why: a guest with broken nails or a job seeker should not get the "still want to book?" nudge. ChatbotX's own handoff policy says to hand over only when the guest asks or the bot is stuck, so the prompt names the repair case explicitly.
 
 ## Apply a change
 1. Agent: copy `ai-agents/salon.json` `prompt` into the System Message; set Tools from `_tools`.
