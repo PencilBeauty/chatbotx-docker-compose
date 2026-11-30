@@ -4,6 +4,7 @@ Source of truth for the salon AI config on the self-hosted ChatbotX stack. Not i
 
 ## Files
 - `ai-agents/salon.json` — AI Agent spec. Agents are not importable: copy `prompt` into the agent System Message; Tools = `_tools`.
+- `pricing.md` — how the salon prices a set (layers from the prod price list) and the estimate formula the agent uses for a photo.
 - `follow-up/follow-up.json` — follow-up for guests who showed interest but did not book: tags, the agent's AI Actions rules, 2 message flows, the sequence and its triggers. Built by hand in the UI from this file.
 
 ## Current state (2026-11-28)
