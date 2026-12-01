@@ -238,7 +238,7 @@ function buildServer() {
         nail_art: z
           .array(
             z.object({
-              effect: z.enum(NAIL_ART).describe("french; ombre (fade within a nail); two_colors (different colors on different nails); chrome (mirror or pearl sheen, also over cat eye); cat_eye_layer = cat eye over another base; glitter; drawing; clear_gel_drawing; chrome_drawing; marble; raised_drawing (raised gel lines); sticker (flat on top); embedded (sealed inside the gel, ẩn); stones (small rhinestones); large_charm (one big jewel or charm); 3d (raised flowers, bows, animals); brocade (in gấm)"),
+              effect: z.enum(NAIL_ART).describe("french; ombre (fade within a nail); two_colors (different colors on different nails); chrome (mirror or pearl sheen); cat_eye_layer = cat eye over another base; glitter; drawing; clear_gel_drawing; chrome_drawing; marble; raised_drawing (raised gel lines); sticker (flat on top); embedded (sealed inside the gel, ẩn); stones (small rhinestones); large_charm (one big jewel or charm); 3d (raised flowers, bows, animals); brocade (in gấm)"),
               nails: z.number().int().min(1).max(10).describe("how many of the visible nails have it"),
               level: z.enum(LEVELS).describe("how much work per nail: simple = a few lines, dots or one small piece; medium = a motif on the nail; detailed = the nail is covered or the work is fine and dense"),
             }),
