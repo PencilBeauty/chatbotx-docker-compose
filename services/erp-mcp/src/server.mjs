@@ -10,6 +10,7 @@ import { DAY_DESCRIPTION, DAY_PATTERN, resolveDay } from "./days.mjs"
 import { createBookingDesk } from "./booking.mjs"
 import { createBookingService } from "./booking-service.mjs"
 import { createManageService } from "./manage-service.mjs"
+import { BASES, createEstimator, EXTENSIONS, LEVELS, NAIL_ART, REMOVAL, STRENGTHEN } from "./estimate.mjs"
 import { log } from "./log.mjs"
 
 const config = {
@@ -40,6 +41,8 @@ const booking = createBookingService({
 })
 
 const manage = createManageService({ erp, salonTimeZone: config.salonTimeZone })
+
+const estimate = createEstimator({ erp })
 
 const ERP_UNAVAILABLE = {
   status: "erp_unavailable",
@@ -93,7 +96,7 @@ async function runTool(name, args, handler, unavailable = ERP_UNAVAILABLE) {
 }
 
 function buildServer() {
-  const server = new McpServer({ name: "pencil-erp", version: "1.7.1" })
+  const server = new McpServer({ name: "pencil-erp", version: "1.8.0" })
 
   server.registerTool(
     "list_services",
@@ -223,6 +226,34 @@ function buildServer() {
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     (args) => runTool("create_booking", args, booking.create, BOOKING_UNAVAILABLE),
+  )
+
+  server.registerTool(
+    "estimate_price",
+    {
+      description:
+        "Estimated price (tạm tính) of a nail set from what a photo shows. Pick each option from what you see; the server prices it from the salon price list and adds it up. Color base and extensions are per set; nail art is per nail. Returns lines (item, per-nail price or range, nails, min_vnd and max_vnd), total_min_vnd and total_max_vnd, not_included (extras with their price, not in the total), unpriced (options with no price item) and ignored (options counted once already).",
+      inputSchema: {
+        base: z.enum(BASES).describe("gel = plain opaque color; jelly = sheer, see-through (thạch); flash = flash glitter (nhũ flash); cat_eye = magnetic cat-eye shimmer on the whole set as the color"),
+        nail_art: z
+          .array(
+            z.object({
+              effect: z.enum(NAIL_ART).describe("french tips; ombre gradient; chrome (tráng gương); cat_eye_layer = cat eye over another base; two_colors; drawing; clear_gel_drawing; chrome_drawing; marble (loang / vân đá); sticker; stones (stones, charms, accessories); embedded (ẩn phụ kiện); brocade (in gấm); 3d (raised flowers, animals, bows)"),
+              nails: z.number().int().min(1).max(10).describe("how many of the visible nails have it"),
+              level: z.enum(LEVELS).describe("how much work per nail: simple = a few lines, dots or one small piece; medium = a motif on the nail; detailed = the nail is covered or the work is fine and dense"),
+            }),
+          )
+          .max(10)
+          .default([]),
+        visible_nails: z.number().int().min(1).max(10).describe("how many nails the photo shows; the server scales counts to a full set of 10"),
+        extension: z.enum(EXTENSIONS).default("none").describe("only what the guest said: tip = úp móng; sculpted = nối đắp gel; dual_form; gel_overlay = đắp gel on natural nails; none = natural nails"),
+        strengthen: z.enum(STRENGTHEN).default("none").describe("cứng móng for natural nails the guest keeps long, by length"),
+        remove_old: z.enum(REMOVAL).default("none").describe("old gel or extensions the guest says they have"),
+        feet: z.boolean().default(false),
+      },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    (args) => runTool("estimate_price", args, estimate),
   )
 
   server.registerTool(
