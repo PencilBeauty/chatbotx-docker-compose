@@ -96,7 +96,7 @@ async function runTool(name, args, handler, unavailable = ERP_UNAVAILABLE) {
 }
 
 function buildServer() {
-  const server = new McpServer({ name: "pencil-erp", version: "1.8.0" })
+  const server = new McpServer({ name: "pencil-erp", version: "1.8.1" })
 
   server.registerTool(
     "list_services",
@@ -238,7 +238,7 @@ function buildServer() {
         nail_art: z
           .array(
             z.object({
-              effect: z.enum(NAIL_ART).describe("french tips; ombre gradient; chrome (tráng gương); cat_eye_layer = cat eye over another base; two_colors; drawing; clear_gel_drawing; chrome_drawing; marble (loang / vân đá); sticker; stones (stones, charms, accessories); embedded (ẩn phụ kiện); brocade (in gấm); 3d (raised flowers, animals, bows)"),
+              effect: z.enum(NAIL_ART).describe("french tips; ombre gradient; chrome (tráng gương); cat_eye_layer = cat eye over another base; two_colors; drawing; clear_gel_drawing; chrome_drawing; marble (loang / vân đá); sticker; stones (stones, charms, accessories); embedded (ẩn phụ kiện); brocade (in gấm); 3d (raised flowers, animals, bows); glitter (nhũ over the base or the tips); raised_drawing (vẽ nổi, raised gel lines); large_charm (one big charm or jewel per nail)"),
               nails: z.number().int().min(1).max(10).describe("how many of the visible nails have it"),
               level: z.enum(LEVELS).describe("how much work per nail: simple = a few lines, dots or one small piece; medium = a motif on the nail; detailed = the nail is covered or the work is fine and dense"),
             }),
@@ -246,7 +246,7 @@ function buildServer() {
           .max(10)
           .default([]),
         visible_nails: z.number().int().min(1).max(10).describe("how many nails the photo shows; the server scales counts to a full set of 10"),
-        extension: z.enum(EXTENSIONS).default("none").describe("only what the guest said: tip = úp móng; sculpted = nối đắp gel; dual_form; gel_overlay = đắp gel on natural nails; none = natural nails"),
+        extension: z.enum(EXTENSIONS).default("none").describe("only what the guest said: tip = úp móng; sculpted = nối đắp gel; dual_form; gel_overlay = đắp gel on natural nails; nailbox_glue / nailbox_gel = fitting a press-on set the guest brings; none = natural nails"),
         strengthen: z.enum(STRENGTHEN).default("none").describe("cứng móng for natural nails the guest keeps long, by length"),
         remove_old: z.enum(REMOVAL).default("none").describe("old gel or extensions the guest says they have"),
         feet: z.boolean().default(false),

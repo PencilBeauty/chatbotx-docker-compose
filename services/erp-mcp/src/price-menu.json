@@ -232,13 +232,57 @@
           "Nặn thú nối 70k"
         ]
       }
+    },
+    "glitter": {
+      "technique": "glitter",
+      "levels": {
+        "simple": [
+          "Mix nhũ"
+        ],
+        "medium": [
+          "Mix nhũ"
+        ],
+        "detailed": [
+          "Mix nhũ"
+        ]
+      }
+    },
+    "raised_drawing": {
+      "technique": "raised_drawing",
+      "levels": {
+        "simple": [
+          "Vẽ nổi 10k"
+        ],
+        "medium": [
+          "Vẽ nổi 10k"
+        ],
+        "detailed": [
+          "Vẽ nổi 10k"
+        ]
+      }
+    },
+    "large_charm": {
+      "technique": "large_charm",
+      "levels": {
+        "simple": [
+          "Charm"
+        ],
+        "medium": [
+          "Charm"
+        ],
+        "detailed": [
+          "Charm"
+        ]
+      }
     }
   },
   "extension": {
     "tip": "Úp móng gel",
     "sculpted": "Nối móng đắp gel",
     "dual_form": "Dual Form",
-    "gel_overlay": "Đắp gel móng thật"
+    "gel_overlay": "Đắp gel móng thật",
+    "nailbox_glue": "GẮN NAILBOX KEO",
+    "nailbox_gel": "GẮN NAILBOX GEL"
   },
   "strengthen": {
     "short": "Cứng Móng tạo cầu ngắn 50k",
