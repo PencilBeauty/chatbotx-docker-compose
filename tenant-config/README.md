@@ -6,7 +6,7 @@ Source of truth for the salon AI config on the self-hosted ChatbotX stack. Not i
 - `ai-agents/salon.json` — AI Agent spec. Agents are not importable: copy `prompt` into the agent System Message; Tools = `_tools`.
 - `pricing.md` — how the salon prices a set (printed menu + ERP price list) and how `estimate_price` prices a guest's photo, with the measured accuracy.
 - `follow-up/follow-up.json` — follow-up for guests who showed interest but did not book: tags, the agent's AI Actions rules, 2 message flows, the sequence and its triggers. Built by hand in the UI from this file.
-- `non-booking/non-booking.json` — messages that are not bookings: nails the salon did that broke (tag `repair`, then staff take over) and job seekers (tag `applicant`, link to the job form). Both stop the follow-up. Built by hand in the UI from this file.
+- `non-booking/non-booking.json` — messages that are not bookings: nails the salon did that broke (tag `repair`, then staff take over) and job seekers (tag `applicant`; the answer and job-form link come from the Knowledge FAQ). Both stop the follow-up. Built by hand in the UI from this file.
 - `knowledge/faq.md` — salon FAQ for the agent's Knowledge (amenities, parking, products, hygiene, policies, payment). The salon owner writes the answers; only answered questions are uploaded.
 
 ## Current state (2026-11-28)
