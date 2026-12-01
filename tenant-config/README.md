@@ -50,7 +50,7 @@ The worker is `1.23.0-pencil.5`: Image Reader's output limit is 4096 tokens inst
 ## Messages that are not bookings
 No tag or trigger per kind (broken nails, job seekers, sales pitches, ...): there are too many kinds to list.
 - The `interested` rule is written as what a customer does ("wants a nail service done"), not as a list of exceptions, so these messages never start the follow-up or move a pipeline card.
-- Broken nails: the prompt hands over with `Connect user to Human` (ChatbotX's own handoff policy only hands over when the guest asks or the bot is stuck). The "Conversation transferred to human" trigger then stops the follow-up.
+- Complaints about the salon's work or service (broken nails, ...): the prompt hands over with `Connect user to Human` (ChatbotX's own handoff policy only hands over when the guest asks or the bot is stuck). The "Conversation transferred to human" trigger then stops the follow-up.
 - Answers to other questions (job form, policies) come from the Knowledge FAQ.
 - After changing the `interested` rule text, update it in AI Agent → AI Actions.
 
