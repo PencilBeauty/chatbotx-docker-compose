@@ -55,9 +55,11 @@ No tag or trigger per kind (broken nails, job seekers, sales pitches, ...): ther
 - After changing the `interested` rule text, update it in AI Agent → AI Actions.
 
 ## Knowledge (once, and after each FAQ change)
-1. Fill the answers in `knowledge/faq.md`, delete the questions still empty, update the "Cập nhật" line.
+1. Edit `knowledge/faq.md` and update its "Cập nhật" line. The file holds only answered questions, because the agent reads it word for word: no notes, no empty answers, no prices, free times, services or branch addresses (those come from the ERP).
 2. AI Agents → Knowledge: delete the old FAQ file, upload the new one, wait until it is processed.
 3. Agent → Tools: select the FAQ file.
+
+Waiting for the owner (add to the FAQ once answered): which gel brand the salon uses; whether pregnant guests and children can have their nails done; whether motorbike parking costs anything at each branch.
 
 Why: prices, free times, services and branches come live from the ERP, so the FAQ never repeats them (a copy would go stale and contradict the ERP). Knowledge search needs an embedding provider: ChatbotX v1.23.0 embeds only with an OpenAI or Gemini integration (`packages/ai/src/server/embedding-model.ts`), so it uses the Gemini integration that is connected to unlock AI Agents. The search query the agent writes (from the guest's question) is sent to Gemini for embedding.
 
