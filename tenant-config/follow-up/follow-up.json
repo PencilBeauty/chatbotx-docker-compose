@@ -4,7 +4,7 @@
     "_where": "AI Agent PencilNails Chatbot → AI Actions",
     "rules": [
       {
-        "when": "The guest asks about services, prices, free times or booking, or shares a nail design they like, and has not booked in this chat. Not for a problem with nails the salon did, and not for a job question.",
+        "when": "The guest wants a nail service done (asks about services, prices, free times or booking, or shares a design they want) and has not booked in this chat.",
         "actions": [{ "type": "add_tag", "tag": "interested" }]
       },
       {

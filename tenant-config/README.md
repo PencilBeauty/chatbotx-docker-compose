@@ -6,7 +6,6 @@ Source of truth for the salon AI config on the self-hosted ChatbotX stack. Not i
 - `ai-agents/salon.json` — AI Agent spec. Agents are not importable: copy `prompt` into the agent System Message; Tools = `_tools`.
 - `pricing.md` — how the salon prices a set (printed menu + ERP price list) and how `estimate_price` prices a guest's photo, with the measured accuracy.
 - `follow-up/follow-up.json` — follow-up for guests who showed interest but did not book: tags, the agent's AI Actions rules, 2 message flows, the sequence and its triggers. Built by hand in the UI from this file.
-- `non-booking/non-booking.json` — messages that are not bookings: nails the salon did that broke (tag `repair`, then staff take over) and job seekers (tag `applicant`; the answer and job-form link come from the Knowledge FAQ). Both stop the follow-up. Built by hand in the UI from this file.
 - `knowledge/faq.md` — salon FAQ for the agent's Knowledge (amenities, parking, products, hygiene, policies, payment). The salon owner writes the answers; only answered questions are uploaded.
 
 ## Current state (2026-11-28)
@@ -47,13 +46,12 @@ Why it is built this way:
 ## Image Reader and reasoning models
 The worker is `1.23.0-pencil.5`: Image Reader's output limit is 4096 tokens instead of 800, because Claude Haiku 5.5 spends 800 tokens thinking and then returns no text ("analysis too_small", the bot says it can't read the photo). The agent's Max output tokens is 4096 for the same reason.
 
-## Non-booking (once)
-1. Contacts → Tags: create `repair`, `applicant`.
-2. Triggers: create `repair` and `applicant` from `non-booking/non-booking.json`, named after their tag (each removes the `follow-up-24h` sequence).
-3. AI Agent → AI Actions: add the two rules; edit the `interested` rule to the text in `follow-up/follow-up.json`.
-4. Agent Tools keep `Connect user to Human`: the repair handoff uses it, because AI Actions cannot hand over a conversation.
-
-Why: a guest with broken nails or a job seeker should not get the "still want to book?" nudge. ChatbotX's own handoff policy says to hand over only when the guest asks or the bot is stuck, so the prompt names the repair case explicitly.
+## Messages that are not bookings
+No tag or trigger per kind (broken nails, job seekers, sales pitches, ...): there are too many kinds to list.
+- The `interested` rule is written as what a customer does ("wants a nail service done"), not as a list of exceptions, so these messages never start the follow-up or move a pipeline card.
+- Broken nails: the prompt hands over with `Connect user to Human` (ChatbotX's own handoff policy only hands over when the guest asks or the bot is stuck). The "Conversation transferred to human" trigger then stops the follow-up.
+- Answers to other questions (job form, policies) come from the Knowledge FAQ.
+- After changing the `interested` rule text, update it in AI Agent → AI Actions.
 
 ## Knowledge (once, and after each FAQ change)
 1. Fill the answers in `knowledge/faq.md`, delete the questions still empty, update the "Cập nhật" line.
