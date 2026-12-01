@@ -99,8 +99,11 @@ Trả lời: Dạ, quý anh/chị vui lòng điền đơn ứng tuyển tại ht
 Hỏi: Tiệm nhận chuyển khoản, quẹt thẻ không?
 Trả lời: Dạ, tiệm nhận thanh toán chuyển khoản. Hiện tiệm chưa hỗ trợ quẹt thẻ ạ.
 
+Hỏi: Giá dịch vụ đã bao gồm VAT chưa?
+Trả lời: Dạ, giá dịch vụ tại tiệm đã bao gồm VAT ạ.
+
 Hỏi: Tiệm có xuất hoá đơn VAT không?
-Trả lời: Dạ, hiện tiệm chưa hỗ trợ xuất hoá đơn VAT. Tiệm sẽ hỗ trợ trong thời gian tới ạ.
+Trả lời: Dạ, giá dịch vụ đã bao gồm VAT, tuy nhiên hiện tiệm chưa hỗ trợ xuất hoá đơn VAT. Tiệm sẽ hỗ trợ trong thời gian tới ạ.
 
 ## Khách đi nhóm
 
