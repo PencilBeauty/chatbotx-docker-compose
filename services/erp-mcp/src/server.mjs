@@ -18,6 +18,8 @@ const config = {
   token: requiredEnv("MCP_TOKEN"),
   erpBaseUrl: requiredEnv("ERP_BASE_URL"),
   erpTenantId: requiredEnv("ERP_TENANT_ID"),
+  pricesBaseUrl: process.env.ERP_PRICES_BASE_URL,
+  pricesTenantId: process.env.ERP_PRICES_TENANT_ID,
   erpTimeoutMs: Number(process.env.ERP_TIMEOUT_MS ?? 10000),
   erpWriteTimeoutMs: Number(process.env.ERP_WRITE_TIMEOUT_MS ?? 20000),
   bookingSource: process.env.ERP_BOOKING_SOURCE ?? "messenger",
@@ -32,6 +34,10 @@ const config = {
 
 const erp = createErpClient(config)
 
+const priceErp = config.pricesBaseUrl
+  ? createErpClient({ ...config, erpBaseUrl: config.pricesBaseUrl, erpTenantId: config.pricesTenantId ?? config.erpTenantId })
+  : erp
+
 const booking = createBookingService({
   erp,
   desk: createBookingDesk(config),
@@ -42,7 +48,7 @@ const booking = createBookingService({
 
 const manage = createManageService({ erp, salonTimeZone: config.salonTimeZone })
 
-const estimate = createEstimator({ erp })
+const estimate = createEstimator({ erp: priceErp })
 
 const ERP_UNAVAILABLE = {
   status: "erp_unavailable",
@@ -96,7 +102,7 @@ async function runTool(name, args, handler, unavailable = ERP_UNAVAILABLE) {
 }
 
 function buildServer() {
-  const server = new McpServer({ name: "pencil-erp", version: "1.8.1" })
+  const server = new McpServer({ name: "pencil-erp", version: "1.9.0" })
 
   server.registerTool(
     "list_services",
@@ -123,7 +129,7 @@ function buildServer() {
     },
     (args) =>
       runTool("list_prices", args, async () => {
-        const prices = await erp.activePrices()
+        const prices = await priceErp.activePrices()
         return { status: "ok", prices }
       }),
   )

@@ -16,14 +16,30 @@ The four colors are all gel polish: Sơn Gel is the plain opaque one, used whene
 
 The ERP price list (`list_prices`, 112 items) holds the same prices with other names and units mixed in: set items for nail art exist ("Tráng Gương/French/Ombre Full" 100 = 10 per nail x 10, "Mắt Mèo Design full bộ" 80), per-nail tiers are separate items ("Vẽ design 5k" ... "Vẽ design 150"), and some per-nail items do not say so ("Ombre" 10k, "French" 10k).
 
-## Estimate formula (SCRUM-401)
+## How the bot prices a photo (SCRUM-401)
 
-```
-tạm tính = color base (one set item)
-         + for each nail-art effect: price per nail x nails it is on (10 = every nail; use the full-set item when one exists)
-         + extension set item, when the nails look clearly extended or the guest says so (default Úp móng Gel 120)
-note line (not in the total) = "from" prices of extras not added: sạch da, extensions, cứng móng, phá gel / phá móng
-```
+The model only reports what it sees; erp-mcp does the pricing, so the same inputs always give the same price.
+
+1. Image Reader is asked a fixed question (in the agent prompt) that names every technique `estimate_price` can price, with how to recognise it: the color base (plain, jelly, flash, cat eye), and each effect on top with how many of the visible nails have it and how much work (simple / medium / detailed). A whole-nail mirror or pearl sheen is always an effect, never the base (chrome powder goes over a cured color). A tip can combine french with ombre, chrome or glitter. A collage of several sets gets a question instead of a price.
+2. The agent calls `estimate_price` with those answers. Extensions only when the guest said so: a photo cannot show natural vs extended nails.
+3. erp-mcp (`services/erp-mcp/src/estimate.mjs`, config `price-menu.json`) maps each option to ERP price items by name and reads their prices live from the ERP:
+   - color base and extensions: one set item;
+   - each effect: per-nail price x nails, where nails = visible count scaled to a set of 10 (`round(nails / visible x 10)`); 10 nails uses the full-set item when one exists;
+   - range techniques (Vẽ design 5-50, stones 5-30, 3D 20-70 …): the level picks a low-high band from the printed menu, so the total is a range;
+   - a technique is counted once: an effect with the same technique as the base (cat eye over a cat-eye base) is dropped and reported in `ignored`.
+4. The reply shows each line, "tạm tính khoảng" min-max, and one note line (not in the total) with cắt da, úp, cứng móng and phá gel prices.
+
+Adding a technique = one entry in `price-menu.json` (ERP item names per level) plus its name in the Image Reader question. Prices come from the ERP, so a price change needs no code change.
+
+Prices are read from the prod ERP (`ERP_PRICES_BASE_URL`, `ERP_PRICES_TENANT_ID` in docker-compose) while bookings still use nonprod, because nonprod has a small junk price list. Drop the two variables once prod has the booking endpoints.
+
+## Measured quality
+
+20 photos with staff quotes (`core-ai/tmp/pricing-cases/cases.xlsx`, not in git: guest photos), compared without the extension line:
+- base color right in 18/20;
+- staff price inside the bot's range ±50k in 13/19 (the first prompt-only version: 3/19).
+
+Live on Messenger: clear single sets (pearl cat eye, French, cat eye) match staff within ±50k. Faint effects in the same tone as the base (ombre or cat eye on pink, french ombre) are still missed, and the same photo can price differently on two runs (sealed stars: 185-255 then 430-470): Haiku's reading of subtle effects is not stable. Staff labels are noisy too (±30-50k: "Thạch ombre 250" vs menu 220).
 
 ## Ground truth: staff quotes
 

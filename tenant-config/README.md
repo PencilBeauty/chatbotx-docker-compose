@@ -4,7 +4,7 @@ Source of truth for the salon AI config on the self-hosted ChatbotX stack. Not i
 
 ## Files
 - `ai-agents/salon.json` — AI Agent spec. Agents are not importable: copy `prompt` into the agent System Message; Tools = `_tools`.
-- `pricing.md` — how the salon prices a set (layers from the prod price list) and the estimate formula the agent uses for a photo.
+- `pricing.md` — how the salon prices a set (printed menu + ERP price list) and how `estimate_price` prices a guest's photo, with the measured accuracy.
 - `follow-up/follow-up.json` — follow-up for guests who showed interest but did not book: tags, the agent's AI Actions rules, 2 message flows, the sequence and its triggers. Built by hand in the UI from this file.
 
 ## Current state (2026-11-28)
@@ -40,6 +40,9 @@ Why it is built this way:
 - A tag fires its trigger only when it is newly applied, so a guest already tagged `interested` from an earlier visit does not start the sequence again.
 - `booked` is applied when the guest says yes to the summary, before `create_booking` returns; if that booking then fails, the follow-up has already stopped.
 - Funnel numbers: the contact counts of the `interested` and `booked` tags.
+
+## Image Reader and reasoning models
+The worker is `1.23.0-pencil.5`: Image Reader's output limit is 4096 tokens instead of 800, because Claude Haiku 5.5 spends 800 tokens thinking and then returns no text ("analysis too_small", the bot says it can't read the photo). The agent's Max output tokens is 4096 for the same reason.
 
 ## Apply a change
 1. Agent: copy `ai-agents/salon.json` `prompt` into the System Message; set Tools from `_tools`.
