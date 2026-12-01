@@ -234,7 +234,7 @@ function buildServer() {
       description:
         "Estimated price (tạm tính) of a nail set from what a photo shows. Pick each option from what you see; the server prices it from the salon price list and adds it up. Color base and extensions are per set; nail art is per nail. Returns lines (item, per-nail price or range, nails, min_vnd and max_vnd), total_min_vnd and total_max_vnd, not_included (extras with their price, not in the total), unpriced (options with no price item) and ignored (options counted once already).",
       inputSchema: {
-        base: z.enum(BASES).describe("gel = plain opaque color; jelly = sheer, see-through (thạch); flash = flash glitter (nhũ flash); cat_eye = magnetic cat-eye shimmer on the whole set as the color"),
+        base: z.enum(BASES).describe("gel = plain opaque color; jelly = sheer, see-through (thạch); flash = flash glitter (nhũ flash); cat_eye = magnetic cat-eye shimmer on the whole set as the color. A mirror, pearl or chrome sheen is never the base: it is nail_art chrome on top of one of these"),
         nail_art: z
           .array(
             z.object({
