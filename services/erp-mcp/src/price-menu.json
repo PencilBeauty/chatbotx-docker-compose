@@ -1,0 +1,302 @@
+{
+  "base": {
+    "gel": {
+      "item": "Sơn Gel",
+      "technique": "gel"
+    },
+    "jelly": {
+      "item": "Sơn Thạch",
+      "technique": "jelly"
+    },
+    "flash": {
+      "item": "Sơn Nhũ Flash",
+      "technique": "flash"
+    },
+    "cat_eye": {
+      "item": "Sơn Mắt mèo",
+      "technique": "cat_eye"
+    }
+  },
+  "nailArt": {
+    "french": {
+      "technique": "french",
+      "levels": {
+        "simple": [
+          "French"
+        ],
+        "medium": [
+          "French"
+        ],
+        "detailed": [
+          "French"
+        ]
+      },
+      "fullSet": "Tráng Gương/French/Ombre Full"
+    },
+    "ombre": {
+      "technique": "ombre",
+      "levels": {
+        "simple": [
+          "Ombre"
+        ],
+        "medium": [
+          "Ombre"
+        ],
+        "detailed": [
+          "Ombre"
+        ]
+      },
+      "fullSet": "Tráng Gương/French/Ombre Full"
+    },
+    "chrome": {
+      "technique": "chrome",
+      "levels": {
+        "simple": [
+          "Tráng gương"
+        ],
+        "medium": [
+          "Tráng gương"
+        ],
+        "detailed": [
+          "Tráng gương"
+        ]
+      },
+      "fullSet": "Tráng Gương/French/Ombre Full"
+    },
+    "cat_eye_layer": {
+      "technique": "cat_eye",
+      "levels": {
+        "simple": [
+          "Mắt Mèo design 8k"
+        ],
+        "medium": [
+          "Mắt Mèo design 8k"
+        ],
+        "detailed": [
+          "Mắt Mèo design 8k"
+        ]
+      },
+      "fullSet": "Mắt Mèo Design full bộ 80k"
+    },
+    "two_colors": {
+      "technique": "two_colors",
+      "levels": {
+        "simple": [
+          "Sơn trên 2 màu +"
+        ],
+        "medium": [
+          "Sơn trên 2 màu +"
+        ],
+        "detailed": [
+          "Sơn trên 2 màu +"
+        ]
+      }
+    },
+    "drawing": {
+      "technique": "drawing",
+      "levels": {
+        "simple": [
+          "Vẽ design 5k",
+          "Vẽ design 15k"
+        ],
+        "medium": [
+          "Vẽ design 15k",
+          "Vẽ design 30k"
+        ],
+        "detailed": [
+          "Vẽ design 30k",
+          "Vẽ design 50k"
+        ]
+      }
+    },
+    "clear_gel_drawing": {
+      "technique": "clear_gel_drawing",
+      "levels": {
+        "simple": [
+          "Vẽ gel trong suốt 10k"
+        ],
+        "medium": [
+          "Vẽ gel trong suốt 10k"
+        ],
+        "detailed": [
+          "Vẽ gel trong suốt 10k"
+        ]
+      }
+    },
+    "chrome_drawing": {
+      "technique": "chrome_drawing",
+      "levels": {
+        "simple": [
+          "Vẽ gel tráng gương 10k"
+        ],
+        "medium": [
+          "Vẽ gel tráng gương 10k",
+          "Vẽ gel tráng gương 15k"
+        ],
+        "detailed": [
+          "Vẽ gel tráng gương 15k",
+          "Vẽ gel tráng gương 20k"
+        ]
+      }
+    },
+    "marble": {
+      "technique": "marble",
+      "levels": {
+        "simple": [
+          "Vẽ loang / Vân đá 10k"
+        ],
+        "medium": [
+          "Vẽ loang / Vân đá 10k",
+          "Vẽ loang / Vân đá 20k"
+        ],
+        "detailed": [
+          "Vẽ loang / Vân đá 20k",
+          "Vẽ loang / Vân đá 30k"
+        ]
+      }
+    },
+    "sticker": {
+      "technique": "sticker",
+      "levels": {
+        "simple": [
+          "Dán Sticker 5k"
+        ],
+        "medium": [
+          "Dán Sticker 5k",
+          "Sticker 15k"
+        ],
+        "detailed": [
+          "Sticker 15k",
+          "Dán Sticker 30k"
+        ]
+      }
+    },
+    "stones": {
+      "technique": "stones",
+      "levels": {
+        "simple": [
+          "Đính đá tròn 5k"
+        ],
+        "medium": [
+          "Đính charm, đá khối, phụ kiện 10k",
+          "Đính charm, đá khối, phụ kiện 20k"
+        ],
+        "detailed": [
+          "Đính charm, đá khối, phụ kiện 20k",
+          "Đính charm, đá khối, phụ kiện 30k"
+        ]
+      }
+    },
+    "embedded": {
+      "technique": "embedded",
+      "levels": {
+        "simple": [
+          "Ẩn phụ kiện 15k"
+        ],
+        "medium": [
+          "Ẩn phụ kiện 15k",
+          "Ẩn phụ kiện 20k"
+        ],
+        "detailed": [
+          "Ẩn phụ kiện 20k"
+        ]
+      }
+    },
+    "brocade": {
+      "technique": "brocade",
+      "levels": {
+        "simple": [
+          "In gấm"
+        ],
+        "medium": [
+          "In gấm"
+        ],
+        "detailed": [
+          "In gấm"
+        ]
+      }
+    },
+    "3d": {
+      "technique": "3d",
+      "levels": {
+        "simple": [
+          "Nặn hoa nổi 20k",
+          "Nặn hoa nổi 30k"
+        ],
+        "medium": [
+          "Nặn hoa nổi 40k",
+          "Nặn thú nổi"
+        ],
+        "detailed": [
+          "Nặn thú nổi",
+          "Nặn thú nối 70k"
+        ]
+      }
+    },
+    "glitter": {
+      "technique": "glitter",
+      "levels": {
+        "simple": [
+          "Mix nhũ"
+        ],
+        "medium": [
+          "Mix nhũ"
+        ],
+        "detailed": [
+          "Mix nhũ"
+        ]
+      }
+    },
+    "raised_drawing": {
+      "technique": "raised_drawing",
+      "levels": {
+        "simple": [
+          "Vẽ nổi 10k"
+        ],
+        "medium": [
+          "Vẽ nổi 10k"
+        ],
+        "detailed": [
+          "Vẽ nổi 10k"
+        ]
+      }
+    },
+    "large_charm": {
+      "technique": "large_charm",
+      "levels": {
+        "simple": [
+          "Charm"
+        ],
+        "medium": [
+          "Charm"
+        ],
+        "detailed": [
+          "Charm"
+        ]
+      }
+    }
+  },
+  "extension": {
+    "tip": "Úp móng gel",
+    "sculpted": "Nối móng đắp gel",
+    "dual_form": "Dual Form",
+    "gel_overlay": "Đắp gel móng thật",
+    "nailbox_glue": "GẮN NAILBOX KEO",
+    "nailbox_gel": "GẮN NAILBOX GEL"
+  },
+  "strengthen": {
+    "short": "Cứng Móng tạo cầu ngắn 50k",
+    "medium": "Cứng Móng tạo cầu vừa 65k",
+    "long": "Cứng Móng tạo cầu dài 80k",
+    "feet": "Cứng Móng Chân 50k"
+  },
+  "removal": {
+    "gel": "Phá gel",
+    "tip": "Phá móng úp",
+    "sculpted": "Phá móng đắp"
+  },
+  "cuticle": {
+    "hands": "Cắt da tạo form tay",
+    "feet": "Cắt da tạo form chân"
+  }
+}
