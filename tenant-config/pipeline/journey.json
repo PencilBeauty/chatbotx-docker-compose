@@ -1,17 +1,13 @@
 {
   "pipeline": {
     "name": "Hành trình khách",
-    "stages": ["Mới nhắn", "Đang tư vấn", "Đã hỏi lịch", "Đã đặt lịch", "Đã đến", "Huỷ", "Không chốt"],
+    "stages": ["Đang tư vấn", "Đã đặt lịch", "Đã đến", "Huỷ", "Không chốt"],
     "_manual": "Đã đến: staff move the card and set status won when the guest shows up. The bot does not know who came."
   },
-  "tags": ["checked_slots", "cancelled"],
+  "tags": ["cancelled"],
   "aiActions": {
     "_where": "AI Agent PencilNails Chatbot → AI Actions",
     "rules": [
-      {
-        "when": "The guest asks which times are free, or names a day or time they want to come, and has not booked in this chat.",
-        "actions": [{ "type": "add_tag", "tag": "checked_slots" }]
-      },
       {
         "when": "The guest's latest message clearly says yes to cancelling their booking.",
         "actions": [{ "type": "add_tag", "tag": "cancelled" }]
@@ -19,9 +15,7 @@
     ]
   },
   "triggers": [
-    { "name": "New Contact", "event": "New Contact", "actions": [{ "type": "Pipeline: Add to pipeline", "pipeline": "Hành trình khách", "stage": "Mới nhắn", "title": "{{full_name}}", "status": "open" }] },
-    { "name": "interested", "_existing": "add this action after Add Sequence", "actions": [{ "type": "Pipeline: Move to stage", "pipeline": "Hành trình khách", "stage": "Đang tư vấn" }] },
-    { "name": "checked_slots", "event": "Tag Applied", "tag": "checked_slots", "actions": [{ "type": "Pipeline: Move to stage", "pipeline": "Hành trình khách", "stage": "Đã hỏi lịch" }] },
+    { "name": "interested", "_existing": "add this action after Add Sequence", "actions": [{ "type": "Pipeline: Add to pipeline", "pipeline": "Hành trình khách", "stage": "Đang tư vấn", "title": "{{full_name}}", "status": "open" }] },
     { "name": "booked", "_existing": "add this action after Remove Sequence", "actions": [{ "type": "Pipeline: Move to stage", "pipeline": "Hành trình khách", "stage": "Đã đặt lịch" }] },
     { "name": "declined", "_existing": "add these actions after Remove Sequence", "actions": [{ "type": "Pipeline: Move to stage", "pipeline": "Hành trình khách", "stage": "Không chốt" }, { "type": "Pipeline: Change status", "pipeline": "Hành trình khách", "status": "lost" }] },
     { "name": "cancelled", "event": "Tag Applied", "tag": "cancelled", "actions": [{ "type": "Pipeline: Move to stage", "pipeline": "Hành trình khách", "stage": "Huỷ" }, { "type": "Pipeline: Change status", "pipeline": "Hành trình khách", "status": "lost" }] }

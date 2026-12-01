@@ -7,7 +7,7 @@ Source of truth for the salon AI config on the self-hosted ChatbotX stack. Not i
 - `pricing.md` — how the salon prices a set (printed menu + ERP price list) and how `estimate_price` prices a guest's photo, with the measured accuracy.
 - `follow-up/follow-up.json` — follow-up for guests who showed interest but did not book: tags, the agent's AI Actions rules, 2 message flows, the sequence and its triggers. Built by hand in the UI from this file.
 - `knowledge/faq.md` — salon FAQ for the agent's Knowledge (amenities, parking, products, hygiene, policies, payment). The salon owner writes the answers; only answered questions are uploaded.
-- `pipeline/journey.json` — customer-journey pipeline "Hành trình khách" for the management demo: stages, two more tags with their AI Actions rules, and the triggers that move each guest's card. Built by hand in the UI from this file.
+- `pipeline/journey.json` — customer-journey pipeline "Hành trình khách" for the management demo: stages, one more tag with its AI Actions rule, and the triggers that move each guest's card. Built by hand in the UI from this file.
 
 ## Current state (2026-11-28)
 - Agent model: `anthropic/claude-haiku-5.5` through OpenRouter, set up as an OpenAI Compatible integration (base URL `https://openrouter.ai/api/v1`) because ChatbotX's built-in OpenRouter provider only offers a fixed model list. Groq's free tier (8K tokens per minute, 200K per day) ran out within one booking turn, and its paid tier was closed to new sign-ups. OpenRouter account settings: Zero Data Retention on for "All other models" (ZDR only), every data-training option off, provider Crusoe ignored (it returned the model's reasoning as the reply text). The model must read images, because the Image Reader system tool runs on the agent's own model. `openai/gpt-oss-120b` is text-only. `qwen/qwen3.7-flash` has no ZDR provider. `openai/gpt-5-nano` spent the whole 2048-token output budget on reasoning and returned nothing, and ChatbotX cannot set reasoning effort for an OpenAI Compatible model.
@@ -67,15 +67,14 @@ Why: prices, free times, services and branches come live from the ERP, so the FA
 
 ## Journey pipeline (once)
 Order matters: triggers point at the pipeline, its stages and the tags.
-1. Pipelines: create `Hành trình khách` with the seven stages in order.
-2. Contacts → Tags: create `checked_slots`, `cancelled`.
-3. AI Agent → AI Actions: add the two rules.
-4. Triggers: create `New Contact`, `checked_slots`, `cancelled`; add the pipeline actions to the existing `interested`, `booked`, `declined` triggers after their sequence action.
+1. Pipelines: create `Hành trình khách` with the five stages in order.
+2. Contacts → Tags: create `cancelled`.
+3. AI Agent → AI Actions: add the `cancelled` rule.
+4. Triggers: create `cancelled`; add the pipeline actions to the existing `interested`, `booked`, `declined` triggers after their sequence action.
 
 Why it is built this way:
 - Triggers run pipeline actions directly, so no flows are needed. The agent itself cannot touch a pipeline (AI Actions only add or remove tags and assign), so each stage follows a tag.
-- Move to stage and Change status act on the contact's latest open card; a contact with no open card is skipped. Only contacts that first message after the setup get a card, so test with a new Messenger contact.
-- A tag fires its trigger only when newly applied, so one contact makes one journey. Không chốt and Huỷ close the card (status lost); staff move a guest who showed up to Đã đến and set it to won.
-- One message can apply `interested` and `checked_slots` together ("thứ 7 còn chỗ không"). The card should end on Đã hỏi lịch; keep the `interested` rule above the `checked_slots` rule in AI Actions, and check this case in the live test.
-- Messages that are not bookings (broken nails, job seekers, ...) get no tag that moves the card, so they stay in Mới nhắn; staff can remove those cards.
-
+- The card is created when `interested` is first applied, not for every new contact, so people who are not customers (job seekers, broken-nail complaints, sales pitches) never reach the board. A tag fires its trigger only when newly applied, so each contact gets one card.
+- Move to stage and Change status act on the contact's latest open card; a contact with no open card is skipped. Contacts tagged `interested` before the setup have no card, so test with a new Messenger contact.
+- Không chốt and Huỷ close the card (status lost); staff move a guest who showed up to Đã đến and set it to won.
+- `interested` and `booked` never land on the same message (the `interested` rule requires "has not booked"), so the card is always created before it moves.
