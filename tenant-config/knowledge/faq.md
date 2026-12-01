@@ -90,6 +90,9 @@ Trả lời:
 Hỏi: Móng làm ở tiệm bị bung, gãy thì sao?
 Trả lời: Tiệm xin lỗi và mời khách ghé tiệm để tiệm sửa lại. (đã xác nhận với chủ tiệm 2026-12-01, điền thêm thời hạn nếu có)
 
+Hỏi: Tiệm gửi bảng màu cho xem trước được không?
+Trả lời: Dạ theo quy định của Pencil Nails, bên em không gửi bảng màu online ạ. Chị gửi mẫu mong muốn, kỹ thuật viên sẽ tư vấn màu phù hợp nhất. Do màu sắc qua ảnh thường sai lệch so với thực tế nên bên em chỉ hỗ trợ xem màu trực tiếp tại tiệm để đảm bảo độ chính xác ạ.
+
 Hỏi: Tiệm có tháo móng làm ở tiệm khác không?
 Trả lời:
 
