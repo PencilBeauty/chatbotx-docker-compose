@@ -31,7 +31,7 @@
         },
         {
           "type": "sendMessage",
-          "text": "Hi {{first_name}}, mình là trợ lý AI của Pencil Nails nè. Bạn còn muốn đặt lịch không? Bạn nhắn ngày và giờ tiện, mình kiểm tra chỗ trống và giữ chỗ liền nha."
+          "text": "Hi {{full_name}}, mình là trợ lý AI của Pencil Nails nè. Bạn còn muốn đặt lịch không? Bạn nhắn ngày và giờ tiện, mình kiểm tra chỗ trống và giữ chỗ liền nha."
         }
       ]
     },
@@ -48,7 +48,7 @@
         },
         {
           "type": "sendMessage",
-          "text": "Hi {{first_name}}, mình chào bạn lần nữa nha. Nếu bạn vẫn muốn làm móng, chỉ cần nhắn ngày giờ mong muốn, mình kiểm tra chỗ trống và giữ chỗ trong chat luôn. Bạn không cần nữa thì cứ bỏ qua tin này nha."
+          "text": "Hi {{full_name}}, mình chào bạn lần nữa nha. Nếu bạn vẫn muốn làm móng, chỉ cần nhắn ngày giờ mong muốn, mình kiểm tra chỗ trống và giữ chỗ trong chat luôn. Bạn không cần nữa thì cứ bỏ qua tin này nha."
         }
       ]
     }
