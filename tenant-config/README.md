@@ -40,9 +40,9 @@ Why it is built this way:
 - AI Actions, not AI Functions: AI Functions run their flow asynchronously and return `""`; AI Actions are native rules on the agent that tag the contact during the reply, and a newly applied tag fires the `Tag Applied` trigger.
 - Send time is in UTC because the worker runs in UTC and a sequence has no time zone (02:00-14:00 UTC = 09:00-21:00 Vietnam). A step that falls outside the window waits for the next window.
 - Each message flow first checks "Last interaction (minutes ago)", which is the time since the guest's last message. At least 110 minutes means the guest is not mid-chat, so a guest who replied does not get a nudge on top of the agent's answer. At most 1380 minutes (23 hours) keeps the message inside Messenger's 24-hour window; a step pushed later by the send window sends nothing.
-- A tag fires its trigger only when it is newly applied, so a guest already tagged `interested` from an earlier visit does not start the sequence again.
+- A tag fires its trigger only when it is newly applied, so the journey tags are removed when the guest's card closes (see Journey pipeline); otherwise a returning guest would never get a follow-up or a card again.
 - `booked` is applied when the guest says yes to the summary, before `create_booking` returns; if that booking then fails, the follow-up has already stopped.
-- Funnel numbers: the contact counts of the `interested` and `booked` tags.
+- Funnel numbers: the pipeline's Analytics (created, won, lost). Tags are working state, not statistics.
 
 ## Image Reader and reasoning models
 The worker is `1.23.0-pencil.5`: Image Reader's output limit is 4096 tokens instead of 800, because Claude Haiku 5.5 spends 800 tokens thinking and then returns no text ("analysis too_small", the bot says it can't read the photo). The agent's Max output tokens is 4096 for the same reason.
@@ -72,11 +72,12 @@ Order matters: triggers point at the pipeline, its stages and the tags.
 1. Pipelines: create `Hành trình khách` with the five stages in order.
 2. Contacts → Tags: create `cancelled`.
 3. AI Agent → AI Actions: add the `cancelled` rule.
-4. Triggers: create `cancelled`; add the pipeline actions to the existing `interested`, `booked`, `declined` triggers after their sequence action.
+4. Triggers: create `cancelled` and `Pipeline Item Status Changed`; add the actions in `pipeline/journey.json` to the existing `interested`, `booked`, `declined` triggers after their sequence action. Remove Tag is always the last action.
 
 Why it is built this way:
 - Triggers run pipeline actions directly, so no flows are needed. The agent itself cannot touch a pipeline (AI Actions only add or remove tags and assign), so each stage follows a tag.
-- The card is created when `interested` is first applied, not for every new contact, so people who are not customers (job seekers, broken-nail complaints, sales pitches) never reach the board. A tag fires its trigger only when newly applied, so each contact gets one card.
+- The card is created when `interested` is first applied, not for every new contact, so people who are not customers (job seekers, broken-nail complaints, sales pitches) never reach the board. A tag fires its trigger only when newly applied, so a contact gets one card per journey.
 - Move to stage and Change status act on the contact's latest open card; a contact with no open card is skipped. Contacts tagged `interested` before the setup have no card, so test with a new Messenger contact.
+- Closing a card removes `interested`, `booked`, `declined` and `cancelled`, so the next enquiry starts a new journey with a new card and follow-up. `declined` and `cancelled` remove the tags themselves, because ChatbotX does not fire triggers from changes another trigger made (loop guard). `Pipeline Item Status Changed` covers cards staff close by hand, and stops the follow-up too. It cannot filter by status, so reopening a card removes the tags too.
 - Không chốt and Huỷ close the card (status lost); staff move a guest who showed up to Đã đến and set it to won.
 - `interested` and `booked` never land on the same message (the `interested` rule requires "has not booked"), so the card is always created before it moves.
