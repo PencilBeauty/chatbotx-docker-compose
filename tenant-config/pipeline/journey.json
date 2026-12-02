@@ -14,24 +14,11 @@
       }
     ]
   },
-  "flows": [
-    {
-      "name": "follow-up-close",
-      "steps": [
-        { "type": "condition", "all": [{ "field": "Last interaction (minutes ago)", "operator": ">=", "value": 10080 }], "false": "end" },
-        { "type": "pipeline", "action": "Move to a stage", "pipeline": "Hành trình khách", "stage": "Không chốt" },
-        { "type": "pipeline", "action": "Change status", "pipeline": "Hành trình khách", "status": "lost" }
-      ]
-    }
-  ],
-  "sequenceSteps": [
-    { "sequence": "follow-up-24h", "order": 3, "delay": { "days": 7 }, "sendTime": "anytime", "flow": "follow-up-close" }
-  ],
   "triggers": [
     { "name": "interested", "_existing": "add this action after Add Sequence", "actions": [{ "type": "Pipeline: Add to pipeline", "pipeline": "Hành trình khách", "stage": "Đang tư vấn", "title": "{{full_name}}", "status": "open" }] },
     { "name": "booked", "_existing": "add this action after Remove Sequence", "actions": [{ "type": "Pipeline: Move to stage", "pipeline": "Hành trình khách", "stage": "Đã đặt lịch" }] },
     { "name": "declined", "_existing": "add these actions after Remove Sequence", "actions": [{ "type": "Pipeline: Move to stage", "pipeline": "Hành trình khách", "stage": "Không chốt" }, { "type": "Pipeline: Change status", "pipeline": "Hành trình khách", "status": "lost" }, { "type": "Remove Tag", "tags": ["interested", "booked", "declined", "cancelled"] }] },
     { "name": "cancelled", "event": "Tag Applied", "tag": "cancelled", "actions": [{ "type": "Pipeline: Move to stage", "pipeline": "Hành trình khách", "stage": "Huỷ" }, { "type": "Pipeline: Change status", "pipeline": "Hành trình khách", "status": "lost" }, { "type": "Remove Tag", "tags": ["interested", "booked", "declined", "cancelled"] }] },
-    { "name": "Pipeline Item Status Changed", "event": "Pipeline Item Status Changed", "pipeline": "Hành trình khách", "_when": "staff or the follow-up-close flow close a card", "actions": [{ "type": "Remove Sequence", "sequence": "follow-up-24h" }, { "type": "Remove Tag", "tags": ["interested", "booked", "declined", "cancelled"] }] }
+    { "name": "Pipeline Item Status Changed", "event": "Pipeline Item Status Changed", "pipeline": "Hành trình khách", "_when": "staff close a card by hand (won or lost)", "actions": [{ "type": "Remove Sequence", "sequence": "follow-up-24h" }, { "type": "Remove Tag", "tags": ["interested", "booked", "declined", "cancelled"] }] }
   ]
 }

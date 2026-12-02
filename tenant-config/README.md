@@ -73,13 +73,11 @@ Order matters: triggers point at the pipeline, its stages and the tags.
 2. Contacts → Tags: create `cancelled`.
 3. AI Agent → AI Actions: add the `cancelled` rule.
 4. Triggers: create `cancelled` and `Pipeline Item Status Changed`; add the actions in `pipeline/journey.json` to the existing `interested`, `booked`, `declined` triggers after their sequence action. Remove Tag is always the last action.
-5. Flows: create `follow-up-close`. Sequences: add it to `follow-up-24h` as step 3 (7 days after step 2, any time).
 
 Why it is built this way:
 - Triggers run pipeline actions directly, so no flows are needed. The agent itself cannot touch a pipeline (AI Actions only add or remove tags and assign), so each stage follows a tag.
 - The card is created when `interested` is first applied, not for every new contact, so people who are not customers (job seekers, broken-nail complaints, sales pitches) never reach the board. A tag fires its trigger only when newly applied, so a contact gets one card per journey.
 - Move to stage and Change status act on the contact's latest open card; a contact with no open card is skipped. Contacts tagged `interested` before the setup have no card, so test with a new Messenger contact.
-- Closing a card removes `interested`, `booked`, `declined` and `cancelled`, so the next enquiry starts a new journey with a new card and follow-up. `declined` and `cancelled` remove the tags themselves, because ChatbotX does not fire triggers from changes another trigger made (loop guard). `Pipeline Item Status Changed` covers cards closed by staff or by `follow-up-close`. It also removes the sequence: ChatbotX keeps a contact who finished a sequence enrolled as completed, and Add Sequence then does nothing.
-- `follow-up-close` closes the card of a guest who stayed silent for 7 days after the second nudge. It sends no message, so Messenger's 24-hour window does not matter. A guest who wrote in those 7 days keeps the open card; staff close it. It cannot filter by status, so reopening a card removes the tags too.
+- Closing a card removes `interested`, `booked`, `declined` and `cancelled`, so the next enquiry starts a new journey with a new card and follow-up. `declined` and `cancelled` remove the tags themselves, because ChatbotX does not fire triggers from changes another trigger made (loop guard). `Pipeline Item Status Changed` covers cards staff close by hand, and stops the follow-up too. It cannot filter by status, so reopening a card removes the tags too.
 - Không chốt and Huỷ close the card (status lost); staff move a guest who showed up to Đã đến and set it to won.
 - `interested` and `booked` never land on the same message (the `interested` rule requires "has not booked"), so the card is always created before it moves.
