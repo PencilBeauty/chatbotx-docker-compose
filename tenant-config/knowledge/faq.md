@@ -1,0 +1,119 @@
+# Pencil Nails — câu hỏi thường gặp
+
+Cập nhật: 01/12/2026 — Bảo
+
+## Tiện nghi
+
+Hỏi: Tiệm có ghế nằm hoặc ghế massage khi làm móng không?
+Trả lời: Dạ có. Tiệm có ghế nằm/ghế massage để quý khách thư giãn trong lúc làm móng ạ.
+
+Hỏi: Tiệm có máy lạnh, wifi không?
+Trả lời: Dạ có. Tiệm có máy lạnh và wifi cho quý khách ạ.
+
+Hỏi: Khách có được mời nước khi chờ không?
+Trả lời: Dạ có. Tiệm mời quý khách trà sữa trong lúc chờ ạ.
+
+Hỏi: Tiệm có chỗ ngồi chờ cho người đi cùng không?
+Trả lời: Dạ có. Tiệm có chỗ ngồi chờ cho người đi cùng quý khách ạ.
+
+Hỏi: Có thể dẫn theo trẻ nhỏ không?
+Trả lời: Dạ được. Quý khách có thể dẫn theo trẻ nhỏ khi đến tiệm ạ.
+
+## Đi lại và gửi xe
+
+Hỏi: Chi nhánh Phan Xích Long có chỗ để xe máy không?
+Trả lời: Dạ có. Chi nhánh Phan Xích Long có chỗ để xe máy cho quý khách ạ.
+
+Hỏi: Chi nhánh Phan Xích Long có chỗ đậu ô tô không?
+Trả lời: Dạ rất tiếc, chi nhánh Phan Xích Long hiện không có chỗ đậu ô tô ạ.
+
+Hỏi: Chi nhánh Trần Quý Cáp có chỗ để xe máy không?
+Trả lời: Dạ có. Chi nhánh Trần Quý Cáp có chỗ để xe máy cho quý khách ạ.
+
+Hỏi: Chi nhánh Trần Quý Cáp có chỗ đậu ô tô không?
+Trả lời: Dạ có. Gần chi nhánh Trần Quý Cáp có chỗ đậu ô tô, cách tiệm khoảng 50m ạ.
+
+Hỏi: Đến tiệm dễ tìm không, có mốc nào gần đó không?
+Trả lời: Dạ, chi nhánh Phan Xích Long nằm trên tuyến đường ăn uống sầm uất Phan Xích Long, khu vực số 273. Chi nhánh Trần Quý Cáp nằm gần chợ Cây Thị ạ.
+
+## Giờ mở cửa
+
+Hỏi: Tiệm nhận khách muộn nhất lúc mấy giờ?
+Trả lời: Dạ, tiệm nhận khách muộn nhất lúc 20h30 ạ.
+
+Hỏi: Lễ, Tết tiệm có mở cửa không?
+Trả lời: Dạ, tiệm nghỉ vào các ngày Lễ, Tết ạ.
+
+Hỏi: Không đặt lịch trước, đến thẳng tiệm được không?
+Trả lời: Dạ được. Quý khách có thể đến trực tiếp tại tiệm mà không cần đặt lịch trước ạ.
+
+## Sản phẩm và kỹ thuật
+
+Hỏi: Sơn có mùi nặng không, có loại sơn an toàn không?
+Trả lời: Dạ, tiệm sử dụng các loại sơn an toàn cho quý khách ạ.
+
+Hỏi: Tiệm hơ móng bằng máy UV hay LED?
+Trả lời: Dạ, tiệm sử dụng máy hơ gel UV/LED tích hợp AI của hãng O'NINE (dòng O'NINE SkinHealth AI), loại máy hơ chống đen da ạ.
+
+Hỏi: Tiệm có làm móng úp, đắp bột (acrylic), đắp gel (poly gel) không?
+Trả lời: Dạ có. Tiệm có làm móng úp, đắp bột (acrylic) và đắp gel (poly gel) ạ.
+
+Hỏi: Tiệm có bán móng úp làm sẵn (nail box) không?
+Trả lời: Dạ có. Tiệm có bán móng úp làm sẵn (nail box) ạ.
+
+Hỏi: Tiệm có kỹ thuật hoặc công nghệ gì nổi bật?
+Trả lời: Dạ, tiệm sử dụng máy hơ gel UV/LED tích hợp AI của hãng O'NINE. Máy nhận diện móng theo thời gian thực bằng công nghệ thị giác máy tính và chỉ chiếu tia UV/LED vào móng, không chiếu vào da, giúp hạn chế đen da cho quý khách ạ.
+
+## Vệ sinh
+
+Hỏi: Dụng cụ có được tiệt trùng sau mỗi khách không?
+Trả lời: Dạ có. Dụng cụ được tiệt trùng sau mỗi lượt khách ạ.
+
+Hỏi: Dũa, phôi móng có dùng một lần không?
+Trả lời: Dạ có. Dũa và phôi móng được dùng một lần cho mỗi khách ạ.
+
+## Chính sách
+
+Hỏi: Đặt lịch có cần đặt cọc không?
+Trả lời: Dạ không. Quý khách đặt lịch không cần đặt cọc ạ.
+
+Hỏi: Đến trễ bao lâu thì tiệm vẫn giữ lịch?
+Trả lời: Dạ, tiệm giữ lịch hẹn trong vòng 15 phút kể từ giờ hẹn ạ.
+
+Hỏi: Móng làm ở tiệm bị bung, gãy thì sao?
+Trả lời: Dạ, Pencil Nails thành thật xin lỗi quý khách. Quý khách vui lòng ghé tiệm để tiệm sửa lại móng ạ.
+
+Hỏi: Tiệm gửi bảng màu cho xem trước được không?
+Trả lời: Dạ, theo quy định của Pencil Nails, tiệm không gửi bảng màu online ạ. Quý khách vui lòng gửi mẫu mong muốn, kỹ thuật viên sẽ tư vấn màu phù hợp nhất. Do màu sắc qua ảnh thường sai lệch so với thực tế, tiệm chỉ hỗ trợ xem màu trực tiếp tại tiệm để đảm bảo độ chính xác ạ.
+
+Hỏi: Tiệm có tháo móng làm ở tiệm khác không?
+Trả lời: Dạ có. Tiệm nhận tháo móng làm ở tiệm khác ạ.
+
+## Tuyển dụng
+
+Hỏi: Tiệm có đang tuyển thợ / nhân viên không? Nộp CV ở đâu?
+Trả lời: Dạ, quý anh/chị vui lòng điền đơn ứng tuyển tại https://pencilnails.com/recruitment, tiệm sẽ liên hệ lại ạ.
+
+## Thanh toán
+
+Hỏi: Tiệm nhận chuyển khoản, quẹt thẻ không?
+Trả lời: Dạ, tiệm nhận thanh toán chuyển khoản. Hiện tiệm chưa hỗ trợ quẹt thẻ ạ.
+
+Hỏi: Giá dịch vụ đã bao gồm VAT chưa?
+Trả lời: Dạ, giá dịch vụ tại tiệm đã bao gồm VAT ạ.
+
+Hỏi: Tiệm có xuất hoá đơn VAT không?
+Trả lời: Dạ, giá dịch vụ đã bao gồm VAT, tuy nhiên hiện tiệm chưa hỗ trợ xuất hoá đơn VAT. Tiệm sẽ hỗ trợ trong thời gian tới ạ.
+
+## Khách đi nhóm
+
+Hỏi: Đi nhóm đông (5 người trở lên) có cần báo trước không?
+Trả lời: Dạ có. Nhóm từ 5 người trở lên vui lòng đặt lịch trước qua Facebook hoặc website của tiệm ạ.
+
+## Khuyến mãi và thành viên
+
+Hỏi: Tiệm có thẻ thành viên hoặc tích điểm không?
+Trả lời: Dạ, hiện tiệm chưa có chương trình thẻ thành viên hoặc tích điểm ạ.
+
+Hỏi: Hiện tiệm có chương trình khuyến mãi nào không?
+Trả lời: Dạ, hiện tiệm chưa có chương trình khuyến mãi ạ.

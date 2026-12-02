@@ -1,0 +1,24 @@
+{
+  "pipeline": {
+    "name": "Hành trình khách",
+    "stages": ["Đang tư vấn", "Đã đặt lịch", "Đã đến", "Huỷ", "Không chốt"],
+    "_manual": "Đã đến: staff move the card and set status won when the guest shows up. The bot does not know who came."
+  },
+  "tags": ["cancelled"],
+  "aiActions": {
+    "_where": "AI Agent PencilNails Chatbot → AI Actions",
+    "rules": [
+      {
+        "when": "The guest's latest message clearly says yes to cancelling their booking.",
+        "actions": [{ "type": "add_tag", "tag": "cancelled" }]
+      }
+    ]
+  },
+  "triggers": [
+    { "name": "interested", "_existing": "add this action after Add Sequence", "actions": [{ "type": "Pipeline: Add to pipeline", "pipeline": "Hành trình khách", "stage": "Đang tư vấn", "title": "{{full_name}}", "status": "open" }] },
+    { "name": "booked", "_existing": "add this action after Remove Sequence", "actions": [{ "type": "Pipeline: Move to stage", "pipeline": "Hành trình khách", "stage": "Đã đặt lịch" }] },
+    { "name": "declined", "_existing": "add these actions after Remove Sequence", "actions": [{ "type": "Pipeline: Move to stage", "pipeline": "Hành trình khách", "stage": "Không chốt" }, { "type": "Pipeline: Change status", "pipeline": "Hành trình khách", "status": "lost" }, { "type": "Remove Tag", "tags": ["interested", "booked", "declined", "cancelled"] }] },
+    { "name": "cancelled", "event": "Tag Applied", "tag": "cancelled", "actions": [{ "type": "Pipeline: Move to stage", "pipeline": "Hành trình khách", "stage": "Huỷ" }, { "type": "Pipeline: Change status", "pipeline": "Hành trình khách", "status": "lost" }, { "type": "Remove Tag", "tags": ["interested", "booked", "declined", "cancelled"] }] },
+    { "name": "Pipeline Item Status Changed", "event": "Pipeline Item Status Changed", "pipeline": "Hành trình khách", "_when": "staff close a card by hand (won or lost)", "actions": [{ "type": "Remove Sequence", "sequence": "follow-up-24h" }, { "type": "Remove Tag", "tags": ["interested", "booked", "declined", "cancelled"] }] }
+  ]
+}
