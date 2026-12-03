@@ -24,7 +24,7 @@ Source of truth for the salon AI config on the self-hosted ChatbotX stack. Not i
 - Workspace timezone must be `Asia/Ho_Chi_Minh` (Settings → General → Advanced); the agent prompt uses `{{current_time}}` (weekday included since pencil.4).
 
 ## MCP server (once)
-1. VPS `.env`: `ERP_MCP_TOKEN=<random>`; `docker compose -p chatbotx up -d --build erp-mcp`.
+1. VPS `.env`: `ERP_MCP_TOKEN=<random>` and `ERP_CHATBOT_KEY=<same value as CHATBOT_API_KEY on core-backend>` (without it the ERP refuses booking lookup, cancel and reschedule); `docker compose -p chatbotx up -d --build erp-mcp`.
 2. ChatbotX → MCP Servers → + Create: Name `pencil_erp`, URL `http://erp-mcp:8080/mcp`, Auth Token = `ERP_MCP_TOKEN` → Get Tools → select all tools → Confirm.
 3. Agent → Tools: add the `pencil_erp` server (after a tool change in `erp-mcp`, run Get Tools again).
 
