@@ -15,8 +15,9 @@ async function errorDetail(response) {
   return body.message ?? body.error ?? `status ${response.status}`
 }
 
-export function createErpClient({ erpBaseUrl, erpTenantId, erpTimeoutMs, erpWriteTimeoutMs, catalogCacheMs }) {
+export function createErpClient({ erpBaseUrl, erpTenantId, erpChatbotKey, erpTimeoutMs, erpWriteTimeoutMs, catalogCacheMs }) {
   const baseUrl = erpBaseUrl.replace(/\/+$/, "")
+  const chatbotKey = erpChatbotKey ? { "X-Chatbot-Key": erpChatbotKey } : {}
   const cache = new Map()
 
   async function send(path, { method = "GET", body, headers = {}, timeoutMs = erpTimeoutMs } = {}) {
@@ -50,11 +51,11 @@ export function createErpClient({ erpBaseUrl, erpTenantId, erpTimeoutMs, erpWrit
     throw error
   }
 
-  async function request(path) {
+  async function request(path, options) {
     let lastError
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        return await send(path)
+        return await send(path, options)
       } catch (error) {
         if (error instanceof ErpRejectedError || error instanceof ErpSlotTakenError) {
           throw error
@@ -148,16 +149,17 @@ export function createErpClient({ erpBaseUrl, erpTenantId, erpTimeoutMs, erpWrit
       write("/v1/public/bookings", { method: "POST", body: booking, headers: { "X-Idempotency-Key": idempotencyKey } }),
 
     cancelBooking: (bookingCode, mobile) =>
-      write(`/v1/public/bookings/${encodeURIComponent(bookingCode)}/cancel`, { method: "PATCH", body: { mobile } }),
+      write(`/v1/public/bookings/${encodeURIComponent(bookingCode)}/cancel`, { method: "PATCH", body: { mobile }, headers: chatbotKey }),
 
     rescheduleBooking: (bookingCode, mobile, startTime) =>
       write(`/v1/public/bookings/${encodeURIComponent(bookingCode)}/reschedule`, {
         method: "PUT",
         body: { mobile, start_time: startTime },
+        headers: chatbotKey,
       }),
 
     bookingsByMobile: async (mobile) => {
-      const page = await request(`/v1/public/bookings?${new URLSearchParams({ mobile, size: "5" })}`)
+      const page = await request(`/v1/public/bookings?${new URLSearchParams({ mobile, size: "5" })}`, { headers: chatbotKey })
       return page.content ?? []
     },
   }

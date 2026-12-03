@@ -18,6 +18,7 @@ const config = {
   token: requiredEnv("MCP_TOKEN"),
   erpBaseUrl: requiredEnv("ERP_BASE_URL"),
   erpTenantId: requiredEnv("ERP_TENANT_ID"),
+  erpChatbotKey: process.env.ERP_CHATBOT_KEY,
   pricesBaseUrl: process.env.ERP_PRICES_BASE_URL,
   pricesTenantId: process.env.ERP_PRICES_TENANT_ID,
   erpTimeoutMs: Number(process.env.ERP_TIMEOUT_MS ?? 10000),
@@ -102,7 +103,7 @@ async function runTool(name, args, handler, unavailable = ERP_UNAVAILABLE) {
 }
 
 function buildServer() {
-  const server = new McpServer({ name: "pencil-erp", version: "1.9.0" })
+  const server = new McpServer({ name: "pencil-erp", version: "1.10.0" })
 
   server.registerTool(
     "list_services",
