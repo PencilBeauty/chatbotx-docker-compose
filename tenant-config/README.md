@@ -1,6 +1,6 @@
 # tenant-config — ChatbotX config (Pencil Beauty)
 
-Source of truth for the salon AI config on the self-hosted ChatbotX stack. Not in production yet.
+Source of truth for the salon AI config on the self-hosted ChatbotX stack. `erp-mcp` points at the production ERP.
 
 ## Files
 - `ai-agents/salon.json` — AI Agent spec. Agents are not importable: copy `prompt` into the agent System Message; Tools = `_tools`.
@@ -23,8 +23,15 @@ Source of truth for the salon AI config on the self-hosted ChatbotX stack. Not i
 - Price questions: a general ask for the price list or menu gets the single menu image (`https://d3nit4z6nkl6sc.cloudfront.net/public/pencil-nails/booking-page/menu.jpg`, the same file the booking page uses) as a Rich Response image attachment, with quick replies to book or ask one price. A question that names a service or item gets the ERP prices from `list_prices` as text, and a nail photo gets the photo estimate. The salon owner replaces the image file at the same URL when prices change; the ERP stays the source for specific prices, so the image can lag behind it.
 - Workspace timezone must be `Asia/Ho_Chi_Minh` (Settings → General → Advanced); the agent prompt uses `{{current_time}}` (weekday included since pencil.4).
 
+## Server security
+- Only Caddy (80, 443) and SSH (22) face the internet. Postgres and Redis publish no port; builder (3123), RustFS (9000) and realtime (1999) listen on `127.0.0.1` for Caddy only. Turn on `ufw` for the host (allow 22/tcp, 80/tcp, 443/tcp, 443/udp, deny the rest): Docker bypasses `ufw` for published ports, which is why the compose file must not publish them.
+- Every secret comes from `.env` (see `.env.example`); the compose file refuses to start when one is missing, so it never falls back to the public upstream defaults. This repo is public.
+- `RUN_DB_SEED` is off and `AUTH_DISABLE_SIGNUP` is on: the seed creates a super admin with a password written in the upstream source, and an open sign-up lets anyone run JavaScript flow steps.
+- Changing `POSTGRES_PASSWORD` in `.env` does not change an existing database: run `ALTER USER chatbotx PASSWORD '...'` first. Changing `ENCRYPTION_KEY` makes stored credentials unreadable: enter them again in ChatbotX.
+- `erp-mcp` logs redact `full_name`, `mobile` and `note`. `/data/consents.jsonl` keeps name and phone with each consent; delete lines older than the retention period the salon sets.
+
 ## MCP server (once)
-1. VPS `.env`: `ERP_MCP_TOKEN=<random>` and `ERP_CHATBOT_KEY=<same value as CHATBOT_API_KEY on core-backend>` (without it the ERP refuses booking lookup, cancel and reschedule); `docker compose -p chatbotx up -d --build erp-mcp`.
+1. VPS `.env`: `ERP_MCP_TOKEN=<random>` and `ERP_CHATBOT_KEY=<same value as CHATBOT_API_KEY on core-backend>` (compose refuses to start without it); `docker compose -p chatbotx up -d --build erp-mcp`.
 2. ChatbotX → MCP Servers → + Create: Name `pencil_erp`, URL `http://erp-mcp:8080/mcp`, Auth Token = `ERP_MCP_TOKEN` → Get Tools → select all tools → Confirm.
 3. Agent → Tools: add the `pencil_erp` server (after a tool change in `erp-mcp`, run Get Tools again).
 
