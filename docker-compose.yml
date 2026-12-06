@@ -12,28 +12,29 @@ x-depends-datastores: &depends-datastores
       condition: service_healthy
 
 x-environment: &common-vars
-  BETTER_AUTH_SECRET: VLu1KcS63DTTnZU3Dh/ykI9Ld26YQXy/1IMJdZf/kHI=
+  BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET in .env}
   BETTER_AUTH_URL: ${BETTER_AUTH_URL}
-  DATABASE_URL: postgresql://chatbotx:secretkey@postgres:5432/chatbotx?schema:public
+  DATABASE_URL: postgresql://chatbotx:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/chatbotx?schema:public
   DATABASE_POOL_MAX: ${DATABASE_POOL_MAX:-8}
   SHARD_POOL_MAX: ${SHARD_POOL_MAX:-4}
-  ENCRYPTION_KEY: 51112f8099c4597dff033d2d94c2f4bde95802d3027ecd0944b7647a8861e53e
+  ENCRYPTION_KEY: ${ENCRYPTION_KEY:?set ENCRYPTION_KEY in .env}
   JAVASCRIPT_EXECUTOR_URL: http://javascript-executor:3210
-  JAVASCRIPT_EXECUTOR_TOKEN: ${JAVASCRIPT_EXECUTOR_TOKEN:-change-me-in-production-at-least-32-chars}
+  JAVASCRIPT_EXECUTOR_TOKEN: ${JAVASCRIPT_EXECUTOR_TOKEN:?set JAVASCRIPT_EXECUTOR_TOKEN in .env}
   NEXT_PUBLIC_ASSET_URL: https://bot.pencilnails.com/chatbotx/
   NEXT_PUBLIC_BUILDER_URL: ${NEXT_PUBLIC_BUILDER_URL}
   NEXT_PUBLIC_EDITION: community
   NODE_OPTIONS: "--max_old_space_size=4096"
-  REALTIME_API_KEY: secretkey
-  REALTIME_BROADCAST_SECRET: e1aad81f3055b8270d0e2fb5692598ce47b929ab76128b158b46d3ff2de9b6d3
+  REALTIME_API_KEY: ${REALTIME_API_KEY:?set REALTIME_API_KEY in .env}
+  REALTIME_BROADCAST_SECRET: ${REALTIME_BROADCAST_SECRET:?set REALTIME_BROADCAST_SECRET in .env}
   REDIS_URL: redis://redis:6379
   RUN_DB_MIGRATE: true
-  RUN_DB_SEED: true
-  S3_ACCESS_KEY_ID: chatbotx
+  RUN_DB_SEED: "false"
+  AUTH_DISABLE_SIGNUP: "true"
+  S3_ACCESS_KEY_ID: ${RUSTFS_ACCESS_KEY:?set RUSTFS_ACCESS_KEY in .env}
   S3_BUCKET: chatbotx
   S3_ENDPOINT: https://bot.pencilnails.com
   S3_REGION: us-west-2
-  S3_SECRET_ACCESS_KEY: secretkey
+  S3_SECRET_ACCESS_KEY: ${RUSTFS_SECRET_KEY:?set RUSTFS_SECRET_KEY in .env}
   SCHEDULER_BUCKET_RANGE: 0-255
   SMTP_FROM: no-reply@localhost
   SMTP_SERVER: smtp://username:password@localhost:1025
@@ -50,22 +51,20 @@ x-worker: &worker
     <<: *common-vars
 
 x-rustfs-environment: &rustfs-environment
-  RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-chatbotx}
-  RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:-secretkey}
+  RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:?set RUSTFS_ACCESS_KEY in .env}
+  RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:?set RUSTFS_SECRET_KEY in .env}
 
 services:
   postgres:
     <<: *network
     image: timescale/timescaledb-ha:pg18.4-ts2.27.2
-    ports:
-      - "5432:5432"
     volumes:
       - db-data:/home/postgres/pgdata
     command: [ "postgres", "-c", "log_statement=${POSTGRES_LOG_STATEMENT:-none}", "-c", "max_connections=${POSTGRES_MAX_CONNECTIONS:-50}" ]
     environment:
       - POSTGRES_DB=${POSTGRES_DB:-chatbotx}
       - POSTGRES_USER=${POSTGRES_USER:-chatbotx}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-secretkey}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -d $${POSTGRES_DB} -U $${POSTGRES_USER}" ]
       interval: 10s
@@ -78,8 +77,7 @@ services:
     image: rustfs/rustfs:1.0.0-beta.8
     command: server /data --console-address ":9001"
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "127.0.0.1:9000:9000"
     environment:
       <<: *rustfs-environment
     volumes:
@@ -117,8 +115,6 @@ services:
   redis:
     <<: *network
     image: redis:8.8.0-alpine
-    ports:
-      - "6379:6379"
     volumes:
       - redis-data:/data
     healthcheck:
@@ -135,7 +131,7 @@ services:
     environment:
       <<: *common-vars
     ports:
-      - "3123:3000"
+      - "127.0.0.1:3123:3000"
     healthcheck:
       test: [ "CMD", "curl", "-f", "http://localhost:3000/api/health" ]
       interval: 30s
@@ -169,7 +165,7 @@ services:
     networks:
       - javascript-executor-network
     environment:
-      JAVASCRIPT_EXECUTOR_TOKEN: ${JAVASCRIPT_EXECUTOR_TOKEN:-change-me-in-production-at-least-32-chars}
+      JAVASCRIPT_EXECUTOR_TOKEN: ${JAVASCRIPT_EXECUTOR_TOKEN:?set JAVASCRIPT_EXECUTOR_TOKEN in .env}
       MAX_CONCURRENCY: ${MAX_CONCURRENCY:-2}
     cap_drop:
       - ALL
@@ -194,13 +190,13 @@ services:
   erp-mcp:
     <<: *network
     build: ./services/erp-mcp
-    image: pencil/erp-mcp:1.10.0
+    image: pencil/erp-mcp:1.11.0
     restart: unless-stopped
     environment:
       MCP_TOKEN: ${ERP_MCP_TOKEN:?set ERP_MCP_TOKEN in .env}
-      ERP_BASE_URL: https://salon-backend-1ui7.onrender.com/api
-      ERP_TENANT_ID: c573f47b-f4a3-42b6-91ce-e8b6534116fa
-      ERP_CHATBOT_KEY: ${ERP_CHATBOT_KEY:-}
+      ERP_BASE_URL: https://pencilnails.com/api
+      ERP_TENANT_ID: 75b3169d-54da-4b54-b531-3a06996ba54e
+      ERP_CHATBOT_KEY: ${ERP_CHATBOT_KEY:?set ERP_CHATBOT_KEY in .env (same value as CHATBOT_API_KEY on core-backend)}
       ERP_PRICES_BASE_URL: https://pencilnails.com/api
       ERP_PRICES_TENANT_ID: 75b3169d-54da-4b54-b531-3a06996ba54e
       PRIVACY_POLICY_URL: https://pencilnails.com/privacy-policy
@@ -215,7 +211,7 @@ services:
     environment:
       <<: *common-vars
     ports:
-      - "1999:1999"
+      - "127.0.0.1:1999:1999"
     extra_hosts:
       - "host.docker.internal:host-gateway"
 

@@ -1,6 +1,6 @@
 {
   "name": "erp-mcp",
-  "version": "1.10.0",
+  "version": "1.11.0",
   "private": true,
   "type": "module",
   "main": "src/server.mjs",
@@ -9,6 +9,6 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
     "libphonenumber-js": "1.13.17",
-    "zod": "^3.25.0"
+    "zod": "4.6.7"
   }
 }

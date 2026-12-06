@@ -68,7 +68,7 @@ const CHANGE_UNAVAILABLE = {
 
 const BOOKING_CODE = z.string().min(1).max(40).describe("booking_code from find_my_bookings or given earlier in this chat")
 
-const PERSONAL_FIELDS = new Set(["full_name", "mobile"])
+const PERSONAL_FIELDS = new Set(["full_name", "mobile", "note"])
 
 function requiredEnv(name) {
   const value = process.env[name]
