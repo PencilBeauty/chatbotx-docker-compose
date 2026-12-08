@@ -1,6 +1,6 @@
 # Pencil Nails — câu hỏi thường gặp
 
-Cập nhật: 01/12/2026 — Bảo
+Cập nhật: 09/12/2026 — Bảo
 
 ## Tiện nghi
 
@@ -97,7 +97,7 @@ Trả lời: Dạ, quý anh/chị vui lòng điền đơn ứng tuyển tại ht
 ## Thanh toán
 
 Hỏi: Tiệm nhận chuyển khoản, quẹt thẻ không?
-Trả lời: Dạ, tiệm nhận thanh toán chuyển khoản. Hiện tiệm chưa hỗ trợ quẹt thẻ ạ.
+Trả lời: Dạ, tiệm nhận chuyển khoản và tiền mặt. Hiện tiệm chưa hỗ trợ quẹt thẻ ạ.
 
 Hỏi: Giá dịch vụ đã bao gồm VAT chưa?
 Trả lời: Dạ, giá dịch vụ tại tiệm đã bao gồm VAT ạ.
