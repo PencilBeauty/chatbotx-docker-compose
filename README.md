@@ -87,6 +87,16 @@ Notable details worth knowing before you edit it:
 - `javascript-executor` sandboxes untrusted, user-authored JavaScript flow steps. It sits on its own `internal: true` network with no host-published port, runs `read_only` with `cap_drop: ALL`, `no-new-privileges`, a small `noexec` tmpfs, and CPU/memory/PID limits. Only `worker` can reach it. Do not remove this isolation when customizing the file.
 - Set `JAVASCRIPT_EXECUTOR_TOKEN` to a real secret (32+ characters) before running this in anything beyond local/throwaway environments.
 
+## Reverse proxy (`deploy/Caddyfile`)
+
+The builder, RustFS and realtime only listen on `127.0.0.1`; Caddy on the host is the single public entry. [`deploy/Caddyfile`](deploy/Caddyfile) is the copy of `/etc/caddy/Caddyfile` on the server. The browser needs three routes besides the builder:
+
+- `/ws/*` → realtime (`localhost:1999`) with the `/ws` prefix stripped. The Inbox opens `wss://<host>/ws/rt/workspaces/<id>`; without this route new messages only show after a page reload, and in-app notifications never arrive.
+- `/storage/*` → RustFS bucket `chatbotx` (`/chatbotx{path}`). The Inbox loads avatars and customer images from here; without it they 404.
+- `/chatbotx/*` → RustFS as is (`NEXT_PUBLIC_ASSET_URL`).
+
+Apply: copy the file to `/etc/caddy/Caddyfile`, `caddy validate --config /etc/caddy/Caddyfile`, `systemctl reload caddy`. Check: `/ws/rt/workspaces/<id>` with WebSocket upgrade headers answers 401 (reaches realtime, no token), not 404.
+
 ## About ChatbotX
 
 ChatbotX is an open omnichannel chatbot stack for flows, AI agents, broadcasts, and integrations. Source and issue tracking live in the **[main ChatbotX repository](https://github.com/ChatbotXIO/ChatbotX)**.
