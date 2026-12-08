@@ -1,0 +1,12 @@
+bot.pencilnails.com {
+    handle_path /ws/* {
+        reverse_proxy localhost:1999
+    }
+    handle_path /storage/* {
+        rewrite * /chatbotx{path}
+        reverse_proxy localhost:9000
+    }
+    @assets path /chatbotx/*
+    reverse_proxy @assets localhost:9000
+    reverse_proxy localhost:3123
+}
