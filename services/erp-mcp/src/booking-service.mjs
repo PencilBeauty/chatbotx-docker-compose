@@ -22,9 +22,10 @@ export function createBookingService({ erp, desk, consents, bookingSource, priva
       }
     }
     const [services, branches] = await Promise.all([erp.activeServices(), erp.activeBranches()])
-    const ids = (String([service_ids].flat().join(",")).match(/\d+/g) ?? []).map(Number).slice(0, 4)
+    const ids = (JSON.stringify(service_ids ?? "").match(/\d+/g) ?? []).map(Number).slice(0, 4)
     if (ids.length === 0) {
-      return { status: "invalid", reason: "service_ids is empty" }
+      log("warn", "service_ids_unreadable", { service_ids })
+      return { status: "invalid", reason: "service_ids must be an array of service_id numbers" }
     }
     const chosen = [...new Set(ids)].map((id) => services.find((candidate) => candidate.service_id === id))
     const branch = branches.find((candidate) => candidate.branch_id === branch_id)
