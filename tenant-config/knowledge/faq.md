@@ -78,7 +78,7 @@ Hỏi: Đặt lịch có cần đặt cọc không?
 Trả lời: Dạ không. Quý khách đặt lịch không cần đặt cọc ạ.
 
 Hỏi: Đến trễ bao lâu thì tiệm vẫn giữ lịch?
-Trả lời: Dạ, tiệm giữ lịch hẹn trong vòng 15 phút kể từ giờ hẹn ạ.
+Trả lời: Dạ, để thợ chuẩn bị chu đáo và không ảnh hưởng các ca sau, tiệm giữ lịch hẹn tối đa 15 phút kể từ giờ hẹn ạ. Nếu quý khách đổi kế hoạch hoặc đến trễ hơn, nhắn tiệm sớm để tiệm sắp xếp ca trống tiếp theo ạ.
 
 Hỏi: Móng làm ở tiệm bị bung, gãy thì sao?
 Trả lời: Dạ, Pencil Nails thành thật xin lỗi quý khách. Quý khách vui lòng ghé tiệm để tiệm sửa lại móng ạ.
