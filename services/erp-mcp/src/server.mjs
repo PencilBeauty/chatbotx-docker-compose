@@ -205,7 +205,7 @@ function buildServer() {
         day: z.string().regex(DAY_PATTERN).describe(DAY_DESCRIPTION),
         time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).describe("HH:MM start time"),
         guests: z.number().int().min(1).max(10).default(1),
-        full_name: z.string().min(1).max(100),
+        full_name: z.string().max(100).default("").describe("The guest's name; leave out if unknown"),
         mobile: z.string().min(1).max(20),
         note: z
           .string()

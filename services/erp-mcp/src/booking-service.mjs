@@ -13,7 +13,7 @@ import { toRanges, weekdayOf } from "./slots.mjs"
 
 export function createBookingService({ erp, desk, consents, bookingSource, privacyPolicyUrl, defaultServiceIds }) {
   async function prepare({ service_ids, branch_id, date, time, guests, full_name, mobile, note }) {
-    const name = normalizeName(full_name)
+    const name = normalizeName(full_name) || "Khách"
     const phone = normalizeMobile(mobile)
     if (!name || !phone) {
       return {
