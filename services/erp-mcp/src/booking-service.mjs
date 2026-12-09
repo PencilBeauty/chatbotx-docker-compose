@@ -22,7 +22,11 @@ export function createBookingService({ erp, desk, consents, bookingSource, priva
       }
     }
     const [services, branches] = await Promise.all([erp.activeServices(), erp.activeBranches()])
-    const chosen = [...new Set(service_ids)].map((id) => services.find((candidate) => candidate.service_id === id))
+    const ids = typeof service_ids === "string" ? (service_ids.match(/\d+/g) ?? []).map(Number) : service_ids
+    if (ids.length === 0) {
+      return { status: "invalid", reason: "service_ids is empty" }
+    }
+    const chosen = [...new Set(ids)].map((id) => services.find((candidate) => candidate.service_id === id))
     const branch = branches.find((candidate) => candidate.branch_id === branch_id)
     if (chosen.includes(undefined) || !branch) {
       return { status: "invalid", reason: branch ? "a service_id is not in list_services" : "branch_id is not in list_branches" }
