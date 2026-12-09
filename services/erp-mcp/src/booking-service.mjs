@@ -12,7 +12,7 @@ import { log } from "./log.mjs"
 import { toRanges, weekdayOf } from "./slots.mjs"
 
 export function createBookingService({ erp, desk, consents, bookingSource, privacyPolicyUrl }) {
-  async function prepare({ service_id, branch_id, date, time, guests, full_name, mobile, note }) {
+  async function prepare({ service_ids, branch_id, date, time, guests, full_name, mobile, note }) {
     const name = normalizeName(full_name)
     const phone = normalizeMobile(mobile)
     if (!name || !phone) {
@@ -22,14 +22,19 @@ export function createBookingService({ erp, desk, consents, bookingSource, priva
       }
     }
     const [services, branches] = await Promise.all([erp.activeServices(), erp.activeBranches()])
-    const service = services.find((candidate) => candidate.service_id === service_id)
+    const chosen = [...new Set(service_ids)].map((id) => services.find((candidate) => candidate.service_id === id))
     const branch = branches.find((candidate) => candidate.branch_id === branch_id)
-    if (!service || !branch) {
-      return { status: "invalid", reason: service ? "branch_id is not in list_branches" : "service_id is not in list_services" }
+    if (chosen.includes(undefined) || !branch) {
+      return { status: "invalid", reason: branch ? "a service_id is not in list_services" : "branch_id is not in list_branches" }
+    }
+    const longest = chosen.reduce((a, b) => (b.duration_min > a.duration_min ? b : a))
+    const service = {
+      name: chosen.map((item) => item.name).join(", "),
+      duration_min: chosen.reduce((sum, item) => sum + item.duration_min, 0),
     }
     let slots
     try {
-      slots = await erp.freeSlots({ serviceId: service_id, branchId: branch_id, date, guests })
+      slots = await erp.freeSlots({ serviceId: longest.service_id, branchId: branch_id, date, guests })
     } catch (error) {
       if (error instanceof ErpRejectedError) {
         return { status: "invalid", reason: error.message }
@@ -51,7 +56,7 @@ export function createBookingService({ erp, desk, consents, bookingSource, priva
       return { status: "slot_taken", date, weekday, time, free_ranges: toRanges(slots) }
     }
     const draft = {
-      service_id,
+      service_ids: chosen.map((item) => item.service_id),
       service_name: service.name,
       duration_min: service.duration_min,
       branch_id,
@@ -84,6 +89,7 @@ export function createBookingService({ erp, desk, consents, bookingSource, priva
         full_name: name,
         mobile: phone,
       },
+      privacy_policy_url: privacyPolicyUrl,
     }
   }
 

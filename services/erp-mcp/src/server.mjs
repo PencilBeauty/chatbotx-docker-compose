@@ -191,9 +191,13 @@ function buildServer() {
     "prepare_booking",
     {
       description:
-        "Booking step 1/2. Re-checks the time is free and holds a summary for create_booking; writes nothing. Re-calling for the same mobile replaces it. status: ready = summary; already_booked = mobile has an active overlapping booking (booking); slot_taken = not free (free_ranges); invalid_contact = fields in invalid rejected (Vietnamese mobiles only); invalid = id or date rejected (reason). Dates come back with their weekday (English name; say it in the guest's language).",
+        "Booking step 1/2. Re-checks the time is free and holds a summary for create_booking; writes nothing. Call create_booking right after a ready result, in the same turn. Re-calling for the same mobile replaces it. status: ready = summary; already_booked = mobile has an active overlapping booking (booking); slot_taken = not free (free_ranges); invalid_contact = fields in invalid rejected (Vietnamese mobiles only); invalid = id or date rejected (reason). Dates come back with their weekday (English name; say it in the guest's language).",
       inputSchema: {
-        service_id: z.number().int().positive(),
+        service_ids: z
+          .array(z.number().int().positive())
+          .min(1)
+          .max(4)
+          .describe("Every service the guest wants, e.g. a hands and a feet service; each guest gets all of them"),
         branch_id: z.number().int().positive(),
         day: z.string().regex(DAY_PATTERN).describe(DAY_DESCRIPTION),
         time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).describe("HH:MM start time"),
@@ -206,11 +210,6 @@ function buildServer() {
           .optional()
           .describe(
             "For staff: what the guest said in this chat relevant to the visit (nail condition, allergies, preferred staff or design, past issues), brief, in their language. Their words only.",
-          ),
-        privacy_consent: z
-          .literal(true)
-          .describe(
-            `true only if the guest agreed here, after getting the privacy policy link ${config.privacyPolicyUrl}, that the salon uses their name and phone to make and manage bookings`,
           ),
       },
       annotations: { readOnlyHint: true, openWorldHint: false },
@@ -228,7 +227,6 @@ function buildServer() {
         "Booking step 2/2: creates the booking held by the latest prepare_booking for this mobile. Repeats return the same booking, never a second. status: ok = booked (booking); slot_taken = time just taken, nothing booked; rejected = salon system refused, nothing booked (reason); expired = no summary held (none or older than 30 min).",
       inputSchema: {
         mobile: z.string().min(1).max(20),
-        guest_confirmed: z.literal(true).describe("true only if the guest's latest message clearly agrees to the latest summary"),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
