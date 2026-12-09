@@ -190,7 +190,7 @@ services:
   erp-mcp:
     <<: *network
     build: ./services/erp-mcp
-    image: pencil/erp-mcp:1.12.3
+    image: pencil/erp-mcp:1.13.0
     restart: unless-stopped
     environment:
       MCP_TOKEN: ${ERP_MCP_TOKEN:?set ERP_MCP_TOKEN in .env}
@@ -200,6 +200,7 @@ services:
       ERP_PRICES_BASE_URL: https://pencilnails.com/api
       ERP_PRICES_TENANT_ID: 75b3169d-54da-4b54-b531-3a06996ba54e
       PRIVACY_POLICY_URL: https://pencilnails.com/privacy-policy
+      DEFAULT_SERVICE_IDS: "1,5"
     volumes:
       - erp-mcp-data:/data
 

@@ -11,7 +11,7 @@ import {
 import { log } from "./log.mjs"
 import { toRanges, weekdayOf } from "./slots.mjs"
 
-export function createBookingService({ erp, desk, consents, bookingSource, privacyPolicyUrl }) {
+export function createBookingService({ erp, desk, consents, bookingSource, privacyPolicyUrl, defaultServiceIds }) {
   async function prepare({ service_ids, branch_id, date, time, guests, full_name, mobile, note }) {
     const name = normalizeName(full_name)
     const phone = normalizeMobile(mobile)
@@ -22,10 +22,9 @@ export function createBookingService({ erp, desk, consents, bookingSource, priva
       }
     }
     const [services, branches] = await Promise.all([erp.activeServices(), erp.activeBranches()])
-    const ids = (JSON.stringify(service_ids ?? "").match(/\d+/g) ?? []).map(Number).slice(0, 4)
+    const ids = service_ids?.length ? service_ids : defaultServiceIds
     if (ids.length === 0) {
-      log("warn", "service_ids_unreadable", { service_ids })
-      return { status: "invalid", reason: "service_ids must be an array of service_id numbers" }
+      return { status: "invalid", reason: "no service named and no default service set" }
     }
     const chosen = [...new Set(ids)].map((id) => services.find((candidate) => candidate.service_id === id))
     const branch = branches.find((candidate) => candidate.branch_id === branch_id)

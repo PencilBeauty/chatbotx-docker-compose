@@ -31,6 +31,7 @@ const config = {
   catalogCacheMs: Number(process.env.CATALOG_CACHE_MS ?? 300000),
   salonTimeZone: process.env.SALON_TIME_ZONE ?? "Asia/Ho_Chi_Minh",
   maxBodyBytes: 64 * 1024,
+  defaultServiceIds: (process.env.DEFAULT_SERVICE_IDS ?? "").split(",").map(Number).filter((id) => id > 0),
 }
 
 const erp = createErpClient(config)
@@ -45,6 +46,7 @@ const booking = createBookingService({
   consents: createConsentLedger(config.consentLogPath),
   bookingSource: config.bookingSource,
   privacyPolicyUrl: config.privacyPolicyUrl,
+  defaultServiceIds: config.defaultServiceIds,
 })
 
 const manage = createManageService({ erp, salonTimeZone: config.salonTimeZone })
@@ -156,15 +158,15 @@ function buildServer() {
       description:
         "Free start-time ranges for one service, branch and day. Returns the resolved date and its weekday (English name; say it in the guest's language). status: ok = ranges; no_slots = none that day; invalid = id or date rejected (reason).",
       inputSchema: {
-        service_id: z.number().int().positive(),
+        service_id: z.number().int().positive().optional().describe("Leave out when no service was named: the salon's default is used"),
         branch_id: z.number().int().positive(),
         day: z.string().regex(DAY_PATTERN).describe(DAY_DESCRIPTION),
-        guests: z.number().int().min(1).max(10),
+        guests: z.number().int().min(1).max(10).default(1),
       },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     (args) =>
-      runTool("check_free_slots", args, async ({ service_id, branch_id, day, guests }) => {
+      runTool("check_free_slots", args, async ({ service_id = config.defaultServiceIds[0], branch_id, day, guests }) => {
         const date = resolveDay(day, config.salonTimeZone)
         try {
           const slots = await erp.freeSlots({ serviceId: service_id, branchId: branch_id, date, guests })
@@ -194,12 +196,15 @@ function buildServer() {
         "Booking step 1/2. Re-checks the time is free and holds a summary for create_booking; writes nothing. Call create_booking right after a ready result, in the same turn. Re-calling for the same mobile replaces it. status: ready = summary; already_booked = mobile has an active overlapping booking (booking); slot_taken = not free (free_ranges); invalid_contact = fields in invalid rejected (Vietnamese mobiles only); invalid = id or date rejected (reason). Dates come back with their weekday (English name; say it in the guest's language).",
       inputSchema: {
         service_ids: z
-          .any()
-          .describe("Array of service_id from list_services, e.g. [1, 6]: every service the guest wants, such as a hands and a feet service; each guest gets all of them"),
+          .array(z.number().int().positive())
+          .min(1)
+          .max(4)
+          .optional()
+          .describe("Only the services the guest named (service_id from list_services); each guest gets all of them. Leave out when no service was named: the salon's default is used."),
         branch_id: z.number().int().positive(),
         day: z.string().regex(DAY_PATTERN).describe(DAY_DESCRIPTION),
         time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).describe("HH:MM start time"),
-        guests: z.number().int().min(1).max(10),
+        guests: z.number().int().min(1).max(10).default(1),
         full_name: z.string().min(1).max(100),
         mobile: z.string().min(1).max(20),
         note: z
