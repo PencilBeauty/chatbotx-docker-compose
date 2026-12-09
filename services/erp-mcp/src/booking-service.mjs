@@ -22,7 +22,7 @@ export function createBookingService({ erp, desk, consents, bookingSource, priva
       }
     }
     const [services, branches] = await Promise.all([erp.activeServices(), erp.activeBranches()])
-    const ids = typeof service_ids === "string" ? (service_ids.match(/\d+/g) ?? []).map(Number) : service_ids
+    const ids = (String([service_ids].flat().join(",")).match(/\d+/g) ?? []).map(Number).slice(0, 4)
     if (ids.length === 0) {
       return { status: "invalid", reason: "service_ids is empty" }
     }

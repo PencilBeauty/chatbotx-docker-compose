@@ -194,7 +194,7 @@ function buildServer() {
         "Booking step 1/2. Re-checks the time is free and holds a summary for create_booking; writes nothing. Call create_booking right after a ready result, in the same turn. Re-calling for the same mobile replaces it. status: ready = summary; already_booked = mobile has an active overlapping booking (booking); slot_taken = not free (free_ranges); invalid_contact = fields in invalid rejected (Vietnamese mobiles only); invalid = id or date rejected (reason). Dates come back with their weekday (English name; say it in the guest's language).",
       inputSchema: {
         service_ids: z
-          .union([z.array(z.number().int().positive()).min(1).max(4), z.string()])
+          .union([z.array(z.union([z.number(), z.string()])), z.number(), z.string()])
           .describe("Every service the guest wants, e.g. a hands and a feet service; each guest gets all of them"),
         branch_id: z.number().int().positive(),
         day: z.string().regex(DAY_PATTERN).describe(DAY_DESCRIPTION),
