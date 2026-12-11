@@ -1,0 +1,23 @@
+{
+  "_purpose": "When staff hand a chat back to the bot, the AI starts fresh from that point, so it does not hand over again for a complaint staff already handled.",
+  "flows": [
+    {
+      "name": "bot-fresh-start",
+      "steps": [
+        {
+          "step": "Delete Message History",
+          "stepType": "aiDeleteMessageHistory",
+          "provider": "openaiCompatible"
+        }
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "name": "bot-fresh-start",
+      "when": "Conversation transferred to bot",
+      "event": "conversationTransferredToBot",
+      "actions": [{ "type": "Start flow", "flow": "bot-fresh-start" }]
+    }
+  ]
+}

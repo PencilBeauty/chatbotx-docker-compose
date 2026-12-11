@@ -88,3 +88,14 @@ Why it is built this way:
 - Closing a card removes `interested`, `booked`, `declined` and `cancelled`, so the next enquiry starts a new journey with a new card and follow-up. `declined` and `cancelled` remove the tags themselves, because ChatbotX does not fire triggers from changes another trigger made (loop guard). `Pipeline Item Status Changed` covers cards staff close by hand, and stops the follow-up too. It cannot filter by status, so reopening a card removes the tags too.
 - Không chốt and Huỷ close the card (status lost); staff move a guest who showed up to Đã đến and set it to won.
 - The `interested` rule has no "has not booked" condition: a Messenger chat never ends, so a returning guest's old booking kept them from getting a card. It is not needed either, because `interested` stays on the contact until the card closes, and a tag that is already there fires nothing. `booked` only moves a card, so a booking without `interested` first has no card.
+
+## Hand-back to the bot
+
+`handback/handback.json`: one flow and one trigger, built by hand in the UI.
+
+1. Flows: create `bot-fresh-start` with a single Delete Message History step.
+2. Triggers: create `bot-fresh-start` on "Conversation transferred to bot" that starts that flow.
+
+- The trigger fires whenever the bot is turned back on, by staff or by the automatic resume. Delete Message History moves the conversation's AI context marker to the latest message. The inbox keeps every message; the AI only stops reading what came before.
+- Without it the AI re-reads the whole chat after a hand-back, sees the complaint staff already handled, and hands over again.
+- Trade-off: messages the guest sent while the bot was off are forgotten too. Staff answer those before they turn the bot back on.
