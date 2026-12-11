@@ -42,7 +42,7 @@ x-environment: &common-vars
 
 x-worker: &worker
   <<: [ *network, *depends-datastores ]
-  image: ghcr.io/pencilbeauty/chatbotx-worker:1.23.0-pencil.7
+  image: ghcr.io/pencilbeauty/chatbotx-worker:1.28.0-pencil.1
   platform: linux/amd64
   restart: unless-stopped
   extra_hosts:
@@ -125,7 +125,7 @@ services:
 
   builder:
     <<: [ *network, *depends-datastores ]
-    image: ghcr.io/chatbotxio/chatbotx-builder:1.23.0
+    image: ghcr.io/chatbotxio/chatbotx-builder:1.28.0
     platform: linux/amd64
     restart: unless-stopped
     environment:
@@ -159,7 +159,7 @@ services:
   # Sandboxed runtime for user-authored JavaScript flow steps.
   # Isolated on an internal-only network with no host-published port.
   javascript-executor:
-    image: ghcr.io/chatbotxio/chatbotx-javascript-executor:1.23.0
+    image: ghcr.io/chatbotxio/chatbotx-javascript-executor:1.28.0
     platform: linux/amd64
     restart: unless-stopped
     networks:
@@ -206,7 +206,7 @@ services:
 
   realtime:
     <<: [ *network ]
-    image: ghcr.io/chatbotxio/chatbotx-realtime:1.23.0
+    image: ghcr.io/chatbotxio/chatbotx-realtime:1.28.0
     platform: linux/amd64
     restart: unless-stopped
     environment:
