@@ -91,10 +91,9 @@ Why it is built this way:
 
 ## Hand-back to the bot
 
-`handback/handback.json`: one flow and one trigger, built by hand in the UI.
+`handback/handback.json`: one trigger, built by hand in the UI, that starts the existing `reset AI context` flow (Delete Message History).
 
-1. Flows: create `bot-fresh-start` with a single Delete Message History step.
-2. Triggers: create `bot-fresh-start` on "Conversation transferred to bot" that starts that flow.
+1. Triggers: create `Conversation transferred to bot` that starts the flow `reset AI context`.
 
 - The trigger fires whenever the bot is turned back on, by staff or by the automatic resume. Delete Message History moves the conversation's AI context marker to the latest message. The inbox keeps every message; the AI only stops reading what came before.
 - Without it the AI re-reads the whole chat after a hand-back, sees the complaint staff already handled, and hands over again.
