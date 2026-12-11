@@ -240,13 +240,13 @@ function buildServer() {
     "estimate_price",
     {
       description:
-        "Estimated price (tạm tính) of a nail set from what a photo shows. Pick each option from what you see; the server prices it from the salon price list and adds it up. Color base and extensions are per set; nail art is per nail. Returns lines (item, per-nail price or range, nails, min_vnd and max_vnd), total_min_vnd and total_max_vnd, not_included (extras with their price, not in the total), unpriced (options with no price item) and ignored (options counted once already).",
+        "Estimated price (tạm tính) of a nail set from the guest's photo. First call Image Reader asking for each option below (base, every nail_art effect with its nails and level, visible nails), then call this with its answer. Photo unclear, not nails, or several different sets: don't call, ask first. Pick each option from what the photo shows; the server prices it from the salon price list and adds it up. Color base and extensions are per set; nail art is per nail. Returns lines (item, per-nail price or range, nails, min_vnd and max_vnd), total_min_vnd and total_max_vnd, not_included (extras priced as from-prices, not in the total), unpriced (options with no price item: can't be priced in chat) and ignored (options counted once already).",
       inputSchema: {
-        base: z.enum(BASES).describe("gel = plain opaque color; jelly = sheer, see-through (thạch); flash = flash glitter (nhũ flash); cat_eye = magnetic cat-eye shimmer on the whole set as the color. A mirror, pearl or chrome sheen is never the base: it is nail_art chrome on top of one of these"),
+        base: z.enum(BASES).describe("gel = plain opaque color; jelly = sheer, see-through (thạch); flash = flash glitter (nhũ flash); cat_eye = a soft band of light inside the color that looks velvety and moves with the angle, on the whole set. A mirror, pearl or chrome sheen is never the base: it is nail_art chrome on top of one of these"),
         nail_art: z
           .array(
             z.object({
-              effect: z.enum(NAIL_ART).describe("french; ombre (fade within a nail); two_colors (different colors on different nails); chrome (mirror or pearl sheen); cat_eye_layer = cat eye over another base; glitter; drawing; clear_gel_drawing; chrome_drawing; marble; raised_drawing (raised gel lines); sticker (flat on top); embedded (sealed inside the gel, ẩn); stones (small rhinestones); large_charm (one big jewel or charm); 3d (raised flowers, bows, animals); brocade (in gấm)"),
+              effect: z.enum(NAIL_ART).describe("every effect on top of the base, even in the base's color. french (a tip line in another color; an ombre, chrome or glitter tip is french plus that effect); ombre (fade within a nail); two_colors (different colors on different nails); chrome (mirror or pearl sheen); cat_eye_layer = cat eye over another base; glitter; drawing; clear_gel_drawing; chrome_drawing; marble; raised_drawing (raised gel lines); sticker (flat on top); embedded (sealed inside the gel, ẩn); stones (small rhinestones); large_charm (one big jewel or charm); 3d (raised flowers, bows, animals); brocade (in gấm)"),
               nails: z.number().int().min(1).max(10).describe("how many of the visible nails have it"),
               level: z.enum(LEVELS).describe("how much work per nail: simple = a few lines, dots or one small piece; medium = a motif on the nail; detailed = the nail is covered or the work is fine and dense"),
             }),
@@ -268,7 +268,7 @@ function buildServer() {
     "find_my_bookings",
     {
       description:
-        "The guest's upcoming bookings that can still be cancelled or moved, for the mobile they gave in this chat, soonest first, with service_id and branch_id for check_free_slots. status: ok = bookings; none = no upcoming booking for this mobile; invalid_contact = not a Vietnamese mobile.",
+        "The guest's upcoming bookings that can still be cancelled or moved, for the guest's own mobile (given in this chat or on file), soonest first, with service_id and branch_id for check_free_slots. status: ok = bookings; none = no upcoming booking for this mobile; invalid_contact = not a Vietnamese mobile.",
       inputSchema: { mobile: z.string().min(1).max(20) },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
