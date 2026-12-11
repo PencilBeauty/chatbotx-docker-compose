@@ -141,23 +141,21 @@ export function createBookingService({ erp, desk, consents, bookingSource, priva
     }
   }
 
-  async function create({ mobile }) {
-    const phone = normalizeMobile(mobile)
-    const draft = phone && desk.draftOf(phone)
-    if (!draft) {
-      return {
-        status: "expired",
-        reason: "no summary is held for this mobile; prepare_booking holds a new one",
-      }
+  async function book(args) {
+    const checked = await prepare(args)
+    if (checked.status !== "ready") {
+      return checked
     }
-    return desk.once(draft, async () => {
-      const written = await write(draft)
-      if (written.status === "ok") {
-        await recordConsent(draft, written.booking.booking_code)
+    const draft = desk.draftOf(normalizeMobile(args.mobile))
+    const written = await desk.once(draft, async () => {
+      const result = await write(draft)
+      if (result.status === "ok") {
+        await recordConsent(draft, result.booking.booking_code)
       }
-      return written
+      return result
     })
+    return written.status === "ok" ? { ...written, privacy_policy_url: privacyPolicyUrl } : written
   }
 
-  return { prepare, create }
+  return { book }
 }

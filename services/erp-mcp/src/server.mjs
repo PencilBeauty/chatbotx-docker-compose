@@ -190,10 +190,10 @@ function buildServer() {
   )
 
   server.registerTool(
-    "prepare_booking",
+    "create_booking",
     {
       description:
-        "Booking step 1/2. Re-checks the time is free and holds a summary for create_booking; writes nothing. Call create_booking right after a ready result, in the same turn. Re-calling for the same mobile replaces it. status: ready = summary; already_booked = mobile has an active overlapping booking (booking); slot_taken = not free (free_ranges); invalid_contact = fields in invalid rejected (Vietnamese mobiles only); invalid = id or date rejected (reason). Dates come back with their weekday (English name; say it in the guest's language).",
+        "Books a visit: re-checks the time is free, then creates the booking. Call it once. Repeats for the same mobile and time return already_booked, never a second booking. status: ok = booked (booking, privacy_policy_url); already_booked = this mobile has an active overlapping booking (booking); slot_taken = not free, nothing booked (free_ranges); invalid_contact = fields in invalid rejected (Vietnamese mobiles only); invalid = id or date rejected (reason); rejected = salon system refused, nothing booked (reason). Dates come back with their weekday (English name; say it in the guest's language).",
       inputSchema: {
         service_ids: z
           .array(z.number().int().positive())
@@ -215,25 +215,13 @@ function buildServer() {
             "For staff: what the guest said in this chat relevant to the visit (nail condition, allergies, preferred staff or design, past issues), brief, in their language. Their words only.",
           ),
       },
-      annotations: { readOnlyHint: true, openWorldHint: false },
-    },
-    (args) =>
-      runTool("prepare_booking", args, ({ day, ...rest }) =>
-        booking.prepare({ ...rest, date: resolveDay(day, config.salonTimeZone) }),
-      ),
-  )
-
-  server.registerTool(
-    "create_booking",
-    {
-      description:
-        "Booking step 2/2: creates the booking held by the latest prepare_booking for this mobile. Repeats return the same booking, never a second. status: ok = booked (booking); slot_taken = time just taken, nothing booked; rejected = salon system refused, nothing booked (reason); expired = no summary held (none or older than 30 min).",
-      inputSchema: {
-        mobile: z.string().min(1).max(20),
-      },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
-    (args) => runTool("create_booking", args, booking.create, BOOKING_UNAVAILABLE),
+    (args) =>
+      runTool("create_booking", args, ({ day, ...rest }) =>
+        booking.book({ ...rest, date: resolveDay(day, config.salonTimeZone) }),
+        BOOKING_UNAVAILABLE,
+      ),
   )
 
   server.registerTool(
