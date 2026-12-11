@@ -98,3 +98,5 @@ Why it is built this way:
 - The trigger fires whenever the bot is turned back on, by staff or by the automatic resume. Delete Message History moves the conversation's AI context marker to the latest message. The inbox keeps every message; the AI only stops reading what came before.
 - Without it the AI re-reads the whole chat after a hand-back, sees the complaint staff already handled, and hands over again.
 - Trade-off: messages the guest sent while the bot was off are forgotten too. Staff answer those before they turn the bot back on.
+
+- After any erp-mcp tool is added, renamed or removed: AI → MCP Servers → `pencil_erp` → refresh the tools and re-select them. ChatbotX caches the tool list (`AIMCPServer.availableTools`/`selectedTools`), so the agent keeps calling a removed tool until then.
