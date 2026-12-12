@@ -1,19 +1,19 @@
 {
-  "tags": ["interested", "booked", "declined"],
+  "tags": ["Quan tâm", "Chờ chốt lịch", "Không đặt"],
   "aiActions": {
     "_where": "AI Agent PencilNails Chatbot → AI Actions",
     "rules": [
       {
         "when": "The guest wants a nail service done (asks about services, prices, free times or booking, or shares a design they want).",
-        "actions": [{ "type": "add_tag", "tag": "interested" }]
+        "actions": [{ "type": "add_tag", "tag": "Quan tâm" }]
       },
       {
-        "when": "The guest's latest message clearly agrees to the booking summary you just sent.",
-        "actions": [{ "type": "add_tag", "tag": "booked" }]
+        "when": "In this reply you noted a booking request (you called create_booking).",
+        "actions": [{ "type": "add_tag", "tag": "Chờ chốt lịch" }]
       },
       {
         "when": "The guest clearly says they don't want to book, or asks not to get more messages.",
-        "actions": [{ "type": "add_tag", "tag": "declined" }]
+        "actions": [{ "type": "add_tag", "tag": "Không đặt" }]
       }
     ]
   },
@@ -62,9 +62,9 @@
     ]
   },
   "triggers": [
-    { "name": "interested", "event": "Tag Applied", "tag": "interested", "actions": [{ "type": "Add Sequence", "sequence": "follow-up-24h" }] },
-    { "name": "booked", "event": "Tag Applied", "tag": "booked", "actions": [{ "type": "Remove Sequence", "sequence": "follow-up-24h" }] },
-    { "name": "declined", "event": "Tag Applied", "tag": "declined", "actions": [{ "type": "Remove Sequence", "sequence": "follow-up-24h" }] },
+    { "name": "Quan tâm", "event": "Tag Applied", "tag": "Quan tâm", "actions": [{ "type": "Add Sequence", "sequence": "follow-up-24h" }] },
+    { "name": "Chờ chốt lịch", "event": "Tag Applied", "tag": "Chờ chốt lịch", "actions": [{ "type": "Remove Sequence", "sequence": "follow-up-24h" }] },
+    { "name": "Không đặt", "event": "Tag Applied", "tag": "Không đặt", "actions": [{ "type": "Remove Sequence", "sequence": "follow-up-24h" }] },
     { "name": "Conversation transferred to human", "event": "Conversation transferred to human", "actions": [{ "type": "Remove Sequence", "sequence": "follow-up-24h" }] },
     { "name": "Contact Unsubscribed From Broadcast", "event": "Contact Unsubscribed From Broadcast", "actions": [{ "type": "Remove Sequence", "sequence": "follow-up-24h" }] }
   ]

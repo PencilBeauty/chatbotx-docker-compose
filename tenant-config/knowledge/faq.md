@@ -1,6 +1,6 @@
 # Pencil Nails — câu hỏi thường gặp
 
-Cập nhật: 09/12/2026 — Bảo
+Cập nhật: 13/12/2026 — Bảo (combo và giá dịch vụ lẻ theo Ân, hotline)
 
 ## Tiện nghi
 
@@ -109,6 +109,25 @@ Trả lời: Dạ, giá dịch vụ đã bao gồm VAT, tuy nhiên hiện tiệm
 
 Hỏi: Đi nhóm đông (5 người trở lên) có cần báo trước không?
 Trả lời: Dạ có. Nhóm từ 5 người trở lên vui lòng đặt lịch trước qua Facebook hoặc website của tiệm ạ.
+
+## Combo và dịch vụ lẻ
+
+Hỏi: Tiệm có combo móng thật không, giá bao nhiêu?
+Trả lời: Dạ có. Combo móng thật: cắt da, cứng móng, sơn gel hoặc thạch 210k–280k; cắt da, cứng móng, mắt mèo 240k–310k ạ.
+
+Hỏi: Tiệm có combo móng úp không, giá bao nhiêu?
+Trả lời: Dạ có. Combo móng úp: cắt da, úp gel, sơn gel hoặc thạch 310k–360k; cắt da, úp gel, mắt mèo 340k–390k ạ.
+
+Hỏi: Tiệm có combo đắp móng hoặc dual không, giá bao nhiêu?
+Trả lời: Dạ có. Combo đắp móng/dual: cắt da, đắp/dual, sơn gel hoặc thạch 460k–560k; cắt da, đắp/dual, mắt mèo 490k–590k ạ.
+
+Hỏi: Phá gel, phá móng úp, phá móng đắp giá bao nhiêu?
+Trả lời: Dạ, phá gel 30k, phá móng úp 50k, phá móng đắp 80k ạ.
+
+## Liên hệ
+
+Hỏi: Số hotline của tiệm là gì?
+Trả lời: Dạ, hotline của tiệm là 0907 06 99 00 ạ.
 
 ## Khuyến mãi và thành viên
 

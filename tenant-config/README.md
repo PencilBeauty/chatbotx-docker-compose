@@ -9,6 +9,14 @@ Source of truth for the salon AI config on the self-hosted ChatbotX stack. `erp-
 - `knowledge/faq.md` — salon FAQ for the agent's Knowledge (amenities, parking, products, hygiene, policies, payment). The salon owner writes the answers; only answered questions are uploaded.
 - `pipeline/journey.json` — customer-journey pipeline "Hành trình khách" for the management demo: stages, one more tag with its AI Actions rule, and the triggers that move each guest's card. Built by hand in the UI from this file.
 
+## Bot scope (2026-12-13)
+The salon narrowed the bot to the basics while bookings are still checked in the staff's Excel sheet.
+- The bot answers salon questions, the menu image, ERP prices for a named service and the combo list (Knowledge), and notes booking, change and cancel requests.
+- It still calls `create_booking`, `reschedule_booking` and `cancel_booking`, so the ERP gets the request, but it never tells the guest a time is booked, full or failed: staff confirm every request against the sheet and message the guest. The ERP sends guests no messages, so a request the staff later turn down never reached the guest as confirmed.
+- Photos, links, designs, complaints, free-time questions it can't answer and anything unclear go to staff through `Connect user to Human`. A booking within an hour of now gets the hotline 0907 06 99 00 and goes to staff.
+- Off the agent: `estimate_price`, `check_free_slots`, Image Reader.
+- Tags renamed to Vietnamese for the staff (the AI Actions rules and triggers point at tag ids, so a rename keeps them): `interested` → `Quan tâm`, `booked` → `Chờ chốt lịch`, `declined` → `Không đặt`, `cancelled` → `Chờ đổi/hủy`. Staff remove `Chờ chốt lịch` / `Chờ đổi/hủy` (or close the card) once they have confirmed, so the next request applies the tag again and fires its trigger.
+
 ## Current state (2026-11-28)
 - Agent model: `anthropic/claude-haiku-5.5` through OpenRouter, set up as an OpenAI Compatible integration (base URL `https://openrouter.ai/api/v1`) because ChatbotX's built-in OpenRouter provider only offers a fixed model list. Groq's free tier (8K tokens per minute, 200K per day) ran out within one booking turn, and its paid tier was closed to new sign-ups. OpenRouter account settings: Zero Data Retention on for "All other models" (ZDR only), every data-training option off, provider Crusoe ignored (it returned the model's reasoning as the reply text). The model must read images, because the Image Reader system tool runs on the agent's own model. `openai/gpt-oss-120b` is text-only. `qwen/qwen3.7-flash` has no ZDR provider. `openai/gpt-5-nano` spent the whole 2048-token output budget on reasoning and returned nothing, and ChatbotX cannot set reasoning effort for an OpenAI Compatible model.
 - Rich Response with Claude Haiku 5.5: the model sometimes answers in plain text instead of the `{"messages":[...]}` JSON. ChatbotX then sends that reply as one bubble without quick replies or buttons. gpt-oss-120b returned the JSON and its quick replies were useful. Rich Response stays on: off, ChatbotX splits every paragraph, link and pre-tool sentence into its own bubble.
@@ -37,7 +45,7 @@ Source of truth for the salon AI config on the self-hosted ChatbotX stack. `erp-
 
 ## Follow-up (once)
 Order matters: each step points at something made in the step before.
-1. Contacts → Tags: create `interested`, `booked`, `declined`.
+1. Contacts → Tags: create `Quan tâm`, `Chờ chốt lịch`, `Không đặt`.
 2. Flows: create `follow-up-1` and `follow-up-2`, each a Condition step (both rules, "all") whose true branch sends the message text from the file; the false branch ends.
 3. Sequences: create `follow-up-24h` with the two steps (delay, Send time window, flow).
 4. Triggers: create the five triggers, each named after the tag or event that fires it.
@@ -48,7 +56,7 @@ Why it is built this way:
 - Send time is in UTC because the worker runs in UTC and a sequence has no time zone (02:00-14:00 UTC = 09:00-21:00 Vietnam). A step that falls outside the window waits for the next window.
 - Each message flow first checks "Last interaction (minutes ago)", which is the time since the guest's last message. At least 110 minutes means the guest is not mid-chat, so a guest who replied does not get a nudge on top of the agent's answer. At most 1380 minutes (23 hours) keeps the message inside Messenger's 24-hour window; a step pushed later by the send window sends nothing.
 - A tag fires its trigger only when it is newly applied, so the journey tags are removed when the guest's card closes (see Journey pipeline); otherwise a returning guest would never get a follow-up or a card again.
-- `booked` is applied when the guest says yes to the summary, before `create_booking` returns; if that booking then fails, the follow-up has already stopped.
+- `Chờ chốt lịch` is applied when the bot notes a booking request, whatever `create_booking` returned: the guest asked to book, so the follow-up stops either way.
 - Funnel numbers: the pipeline's Analytics (created, won, lost). Tags are working state, not statistics.
 
 ## Image Reader and reasoning models
@@ -62,7 +70,7 @@ No tag or trigger per kind (broken nails, job seekers, sales pitches, ...): ther
 - After changing the `interested` rule text, update it in AI Agent → AI Actions.
 
 ## Knowledge (once, and after each FAQ change)
-1. Edit `knowledge/faq.md` and update its "Cập nhật" line. The file holds only answered questions, because the agent reads it word for word: no notes, no empty answers, no prices, free times, services or branch addresses (those come from the ERP).
+1. Edit `knowledge/faq.md` and update its "Cập nhật" line. The file holds only answered questions, because the agent reads it word for word: no notes, no empty answers, no ERP prices (the combo price ranges are the staff's own and live only here), free times, services or branch addresses (those come from the ERP).
 2. AI Agents → Knowledge: delete the old FAQ file, upload the new one, wait until it is processed.
 3. Agent → Tools: select the FAQ file.
 
@@ -77,8 +85,8 @@ Why: prices, free times, services and branches come live from the ERP, so the FA
 ## Journey pipeline (once)
 Order matters: triggers point at the pipeline, its stages and the tags.
 1. Pipelines: create `Hành trình khách` with the five stages in order.
-2. Contacts → Tags: create `cancelled`.
-3. AI Agent → AI Actions: add the `cancelled` rule.
+2. Contacts → Tags: create `Chờ đổi/hủy`.
+3. AI Agent → AI Actions: add the `Chờ đổi/hủy` rule.
 4. Triggers: create `cancelled` and `Pipeline Item Status Changed`; add the actions in `pipeline/journey.json` to the existing `interested`, `booked`, `declined` triggers after their sequence action. Remove Tag is always the last action.
 
 Why it is built this way:
