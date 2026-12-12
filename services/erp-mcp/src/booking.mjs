@@ -28,7 +28,9 @@ export function erpBookingRequest(draft, { source }) {
     guest_count: draft.guests,
     source,
     note: draft.note,
-    items: Array.from({ length: draft.guests }, (_, index) => ({ service_id: draft.service_id, guest_no: index + 1 })),
+    items: Array.from({ length: draft.guests }, (_, index) =>
+      draft.service_ids.map((service_id) => ({ service_id, guest_no: index + 1 })),
+    ).flat(),
   }
 }
 

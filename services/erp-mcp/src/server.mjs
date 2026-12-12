@@ -31,6 +31,7 @@ const config = {
   catalogCacheMs: Number(process.env.CATALOG_CACHE_MS ?? 300000),
   salonTimeZone: process.env.SALON_TIME_ZONE ?? "Asia/Ho_Chi_Minh",
   maxBodyBytes: 64 * 1024,
+  defaultServiceIds: (process.env.DEFAULT_SERVICE_IDS ?? "").split(",").map(Number).filter((id) => id > 0),
 }
 
 const erp = createErpClient(config)
@@ -45,6 +46,7 @@ const booking = createBookingService({
   consents: createConsentLedger(config.consentLogPath),
   bookingSource: config.bookingSource,
   privacyPolicyUrl: config.privacyPolicyUrl,
+  defaultServiceIds: config.defaultServiceIds,
 })
 
 const manage = createManageService({ erp, salonTimeZone: config.salonTimeZone })
@@ -156,15 +158,15 @@ function buildServer() {
       description:
         "Free start-time ranges for one service, branch and day. Returns the resolved date and its weekday (English name; say it in the guest's language). status: ok = ranges; no_slots = none that day; invalid = id or date rejected (reason).",
       inputSchema: {
-        service_id: z.number().int().positive(),
+        service_id: z.number().int().positive().optional().describe("Leave out when no service was named: the salon's default is used"),
         branch_id: z.number().int().positive(),
         day: z.string().regex(DAY_PATTERN).describe(DAY_DESCRIPTION),
-        guests: z.number().int().min(1).max(10),
+        guests: z.number().int().min(1).max(10).default(1),
       },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     (args) =>
-      runTool("check_free_slots", args, async ({ service_id, branch_id, day, guests }) => {
+      runTool("check_free_slots", args, async ({ service_id = config.defaultServiceIds[0], branch_id, day, guests }) => {
         const date = resolveDay(day, config.salonTimeZone)
         try {
           const slots = await erp.freeSlots({ serviceId: service_id, branchId: branch_id, date, guests })
@@ -188,17 +190,22 @@ function buildServer() {
   )
 
   server.registerTool(
-    "prepare_booking",
+    "create_booking",
     {
       description:
-        "Booking step 1/2. Re-checks the time is free and holds a summary for create_booking; writes nothing. Re-calling for the same mobile replaces it. status: ready = summary; already_booked = mobile has an active overlapping booking (booking); slot_taken = not free (free_ranges); invalid_contact = fields in invalid rejected (Vietnamese mobiles only); invalid = id or date rejected (reason). Dates come back with their weekday (English name; say it in the guest's language).",
+        "Books a visit: re-checks the time is free, then creates the booking. Call it once. Repeats for the same mobile and time return already_booked, never a second booking. status: ok = booked (booking, privacy_policy_url); already_booked = this mobile has an active overlapping booking (booking); slot_taken = not free, nothing booked (free_ranges); invalid_contact = fields in invalid rejected (Vietnamese mobiles only); invalid = id or date rejected (reason); rejected = salon system refused, nothing booked (reason). Dates come back with their weekday (English name; say it in the guest's language).",
       inputSchema: {
-        service_id: z.number().int().positive(),
+        service_ids: z
+          .array(z.number().int().positive())
+          .min(1)
+          .max(4)
+          .optional()
+          .describe("Only the services the guest named (service_id from list_services); each guest gets all of them. Leave out when no service was named: the salon's default is used."),
         branch_id: z.number().int().positive(),
         day: z.string().regex(DAY_PATTERN).describe(DAY_DESCRIPTION),
         time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).describe("HH:MM start time"),
-        guests: z.number().int().min(1).max(10),
-        full_name: z.string().min(1).max(100),
+        guests: z.number().int().min(1).max(10).default(1),
+        full_name: z.string().max(100).default("").describe("The guest's name; leave out if unknown"),
         mobile: z.string().min(1).max(20),
         note: z
           .string()
@@ -207,45 +214,27 @@ function buildServer() {
           .describe(
             "For staff: what the guest said in this chat relevant to the visit (nail condition, allergies, preferred staff or design, past issues), brief, in their language. Their words only.",
           ),
-        privacy_consent: z
-          .literal(true)
-          .describe(
-            `true only if the guest agreed here, after getting the privacy policy link ${config.privacyPolicyUrl}, that the salon uses their name and phone to make and manage bookings`,
-          ),
-      },
-      annotations: { readOnlyHint: true, openWorldHint: false },
-    },
-    (args) =>
-      runTool("prepare_booking", args, ({ day, ...rest }) =>
-        booking.prepare({ ...rest, date: resolveDay(day, config.salonTimeZone) }),
-      ),
-  )
-
-  server.registerTool(
-    "create_booking",
-    {
-      description:
-        "Booking step 2/2: creates the booking held by the latest prepare_booking for this mobile. Repeats return the same booking, never a second. status: ok = booked (booking); slot_taken = time just taken, nothing booked; rejected = salon system refused, nothing booked (reason); expired = no summary held (none or older than 30 min).",
-      inputSchema: {
-        mobile: z.string().min(1).max(20),
-        guest_confirmed: z.literal(true).describe("true only if the guest's latest message clearly agrees to the latest summary"),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
-    (args) => runTool("create_booking", args, booking.create, BOOKING_UNAVAILABLE),
+    (args) =>
+      runTool("create_booking", args, ({ day, ...rest }) =>
+        booking.book({ ...rest, date: resolveDay(day, config.salonTimeZone) }),
+        BOOKING_UNAVAILABLE,
+      ),
   )
 
   server.registerTool(
     "estimate_price",
     {
       description:
-        "Estimated price (tạm tính) of a nail set from what a photo shows. Pick each option from what you see; the server prices it from the salon price list and adds it up. Color base and extensions are per set; nail art is per nail. Returns lines (item, per-nail price or range, nails, min_vnd and max_vnd), total_min_vnd and total_max_vnd, not_included (extras with their price, not in the total), unpriced (options with no price item) and ignored (options counted once already).",
+        "Estimated price (tạm tính) of a nail set from the guest's photo. First call Image Reader asking for each option below (base, every nail_art effect with its nails and level, visible nails), then call this with its answer. Photo unclear, not nails, or several different sets: don't call, ask first. Pick each option from what the photo shows; the server prices it from the salon price list and adds it up. Color base and extensions are per set; nail art is per nail. Returns lines (item, per-nail price or range, nails, min_vnd and max_vnd), total_min_vnd and total_max_vnd, not_included (extras priced as from-prices, not in the total), unpriced (options with no price item: can't be priced in chat) and ignored (options counted once already).",
       inputSchema: {
-        base: z.enum(BASES).describe("gel = plain opaque color; jelly = sheer, see-through (thạch); flash = flash glitter (nhũ flash); cat_eye = magnetic cat-eye shimmer on the whole set as the color. A mirror, pearl or chrome sheen is never the base: it is nail_art chrome on top of one of these"),
+        base: z.enum(BASES).describe("gel = plain opaque color; jelly = sheer, see-through (thạch); flash = flash glitter (nhũ flash); cat_eye = a soft band of light inside the color that looks velvety and moves with the angle, on the whole set. A mirror, pearl or chrome sheen is never the base: it is nail_art chrome on top of one of these"),
         nail_art: z
           .array(
             z.object({
-              effect: z.enum(NAIL_ART).describe("french; ombre (fade within a nail); two_colors (different colors on different nails); chrome (mirror or pearl sheen); cat_eye_layer = cat eye over another base; glitter; drawing; clear_gel_drawing; chrome_drawing; marble; raised_drawing (raised gel lines); sticker (flat on top); embedded (sealed inside the gel, ẩn); stones (small rhinestones); large_charm (one big jewel or charm); 3d (raised flowers, bows, animals); brocade (in gấm)"),
+              effect: z.enum(NAIL_ART).describe("every effect on top of the base, even in the base's color. french (a tip line in another color; an ombre, chrome or glitter tip is french plus that effect); ombre (fade within a nail); two_colors (different colors on different nails); chrome (mirror or pearl sheen); cat_eye_layer = cat eye over another base; glitter; drawing; clear_gel_drawing; chrome_drawing; marble; raised_drawing (raised gel lines); sticker (flat on top); embedded (sealed inside the gel, ẩn); stones (small rhinestones); large_charm (one big jewel or charm); 3d (raised flowers, bows, animals); brocade (in gấm)"),
               nails: z.number().int().min(1).max(10).describe("how many of the visible nails have it"),
               level: z.enum(LEVELS).describe("how much work per nail: simple = a few lines, dots or one small piece; medium = a motif on the nail; detailed = the nail is covered or the work is fine and dense"),
             }),
@@ -267,7 +256,7 @@ function buildServer() {
     "find_my_bookings",
     {
       description:
-        "The guest's upcoming bookings that can still be cancelled or moved, for the mobile they gave in this chat, soonest first, with service_id and branch_id for check_free_slots. status: ok = bookings; none = no upcoming booking for this mobile; invalid_contact = not a Vietnamese mobile.",
+        "The guest's upcoming bookings that can still be cancelled or moved, for the guest's own mobile (given in this chat or on file), soonest first, with service_id and branch_id for check_free_slots. status: ok = bookings; none = no upcoming booking for this mobile; invalid_contact = not a Vietnamese mobile.",
       inputSchema: { mobile: z.string().min(1).max(20) },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },

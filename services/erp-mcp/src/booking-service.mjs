@@ -11,9 +11,9 @@ import {
 import { log } from "./log.mjs"
 import { toRanges, weekdayOf } from "./slots.mjs"
 
-export function createBookingService({ erp, desk, consents, bookingSource, privacyPolicyUrl }) {
-  async function prepare({ service_id, branch_id, date, time, guests, full_name, mobile, note }) {
-    const name = normalizeName(full_name)
+export function createBookingService({ erp, desk, consents, bookingSource, privacyPolicyUrl, defaultServiceIds }) {
+  async function prepare({ service_ids, branch_id, date, time, guests, full_name, mobile, note }) {
+    const name = normalizeName(full_name) || "Khách"
     const phone = normalizeMobile(mobile)
     if (!name || !phone) {
       return {
@@ -22,14 +22,23 @@ export function createBookingService({ erp, desk, consents, bookingSource, priva
       }
     }
     const [services, branches] = await Promise.all([erp.activeServices(), erp.activeBranches()])
-    const service = services.find((candidate) => candidate.service_id === service_id)
+    const ids = service_ids?.length ? service_ids : defaultServiceIds
+    if (ids.length === 0) {
+      return { status: "invalid", reason: "no service named and no default service set" }
+    }
+    const chosen = [...new Set(ids)].map((id) => services.find((candidate) => candidate.service_id === id))
     const branch = branches.find((candidate) => candidate.branch_id === branch_id)
-    if (!service || !branch) {
-      return { status: "invalid", reason: service ? "branch_id is not in list_branches" : "service_id is not in list_services" }
+    if (chosen.includes(undefined) || !branch) {
+      return { status: "invalid", reason: branch ? "a service_id is not in list_services" : "branch_id is not in list_branches" }
+    }
+    const longest = chosen.reduce((a, b) => (b.duration_min > a.duration_min ? b : a))
+    const service = {
+      name: chosen.map((item) => item.name).join(", "),
+      duration_min: chosen.reduce((sum, item) => sum + item.duration_min, 0),
     }
     let slots
     try {
-      slots = await erp.freeSlots({ serviceId: service_id, branchId: branch_id, date, guests })
+      slots = await erp.freeSlots({ serviceId: longest.service_id, branchId: branch_id, date, guests })
     } catch (error) {
       if (error instanceof ErpRejectedError) {
         return { status: "invalid", reason: error.message }
@@ -51,7 +60,7 @@ export function createBookingService({ erp, desk, consents, bookingSource, priva
       return { status: "slot_taken", date, weekday, time, free_ranges: toRanges(slots) }
     }
     const draft = {
-      service_id,
+      service_ids: chosen.map((item) => item.service_id),
       service_name: service.name,
       duration_min: service.duration_min,
       branch_id,
@@ -84,6 +93,7 @@ export function createBookingService({ erp, desk, consents, bookingSource, priva
         full_name: name,
         mobile: phone,
       },
+      privacy_policy_url: privacyPolicyUrl,
     }
   }
 
@@ -131,23 +141,21 @@ export function createBookingService({ erp, desk, consents, bookingSource, priva
     }
   }
 
-  async function create({ mobile }) {
-    const phone = normalizeMobile(mobile)
-    const draft = phone && desk.draftOf(phone)
-    if (!draft) {
-      return {
-        status: "expired",
-        reason: "no summary is held for this mobile; prepare_booking holds a new one",
-      }
+  async function book(args) {
+    const checked = await prepare(args)
+    if (checked.status !== "ready") {
+      return checked
     }
-    return desk.once(draft, async () => {
-      const written = await write(draft)
-      if (written.status === "ok") {
-        await recordConsent(draft, written.booking.booking_code)
+    const draft = desk.draftOf(normalizeMobile(args.mobile))
+    const written = await desk.once(draft, async () => {
+      const result = await write(draft)
+      if (result.status === "ok") {
+        await recordConsent(draft, result.booking.booking_code)
       }
-      return written
+      return result
     })
+    return written.status === "ok" ? { ...written, privacy_policy_url: privacyPolicyUrl } : written
   }
 
-  return { prepare, create }
+  return { book }
 }
