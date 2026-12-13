@@ -1,0 +1,34 @@
+{
+  "_purpose": "Tell staff in a Telegram group when a guest needs them. ChatbotX has no working staff notification, so each trigger starts a one-step flow that calls the Telegram Bot API.",
+  "_secret": "The bot token lives only in /root/chatbot/.env as TELEGRAM_BOT_TOKEN. It is substituted for <TELEGRAM_BOT_TOKEN> when applied; never commit it.",
+  "_chat": "Group chat id <TELEGRAM_CHAT_ID>. It stays the same when members join; it changes if Telegram upgrades the group to a supergroup, then re-read it with getUpdates.",
+  "flows": [
+    {
+      "name": "báo nhân viên – cần hỗ trợ",
+      "text": "🙋 Khách cần nhân viên: {{full_name}} ({{user_channel}})\n{{inbox_link}}"
+    },
+    {
+      "name": "báo nhân viên – chờ chốt lịch",
+      "text": "📅 Yêu cầu đặt lịch: {{full_name}} ({{user_channel}})\nDò Excel, nhắn xác nhận, rồi gỡ thẻ Chờ chốt lịch.\n{{inbox_link}}"
+    },
+    {
+      "name": "báo nhân viên – chờ đổi/hủy",
+      "text": "🔁 Yêu cầu đổi/hủy lịch: {{full_name}} ({{user_channel}})\nDò Excel, nhắn xác nhận, rồi gỡ thẻ Chờ đổi/hủy (hủy thì đóng thẻ).\n{{inbox_link}}"
+    }
+  ],
+  "_step": {
+    "nodeType": "performAction",
+    "stepType": "callApi",
+    "method": "POST",
+    "url": "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/sendMessage",
+    "headers": [],
+    "body": { "bodyType": "json", "jsonBody": "{\"chat_id\": <TELEGRAM_CHAT_ID>, \"text\": \"<flow text>\", \"disable_web_page_preview\": true}" },
+    "mapping": []
+  },
+  "triggers": [
+    { "name": "Conversation transferred to human", "actions": [{ "type": "Start flow", "flow": "báo nhân viên – cần hỗ trợ" }] },
+    { "name": "Chờ chốt lịch", "event": "Tag Applied", "actions": [{ "type": "Start flow", "flow": "báo nhân viên – chờ chốt lịch" }] },
+    { "name": "Chờ đổi/hủy", "event": "Tag Applied", "actions": [{ "type": "Start flow", "flow": "báo nhân viên – chờ đổi/hủy" }] }
+  ],
+  "_why": "Start flow is added to each trigger's existing actions; nothing else in them changes."
+}

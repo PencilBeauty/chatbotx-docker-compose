@@ -7,6 +7,7 @@ Source of truth for the salon AI config on the self-hosted ChatbotX stack. `erp-
 - `pricing.md` — how the salon prices a set (printed menu + ERP price list) and how `estimate_price` prices a guest's photo, with the measured accuracy.
 - `follow-up/follow-up.json` — follow-up for guests who showed interest but did not book: tags, the agent's AI Actions rules, 2 message flows, the sequence and its triggers. Built by hand in the UI from this file.
 - `knowledge/faq.md` — salon FAQ for the agent's Knowledge (amenities, parking, products, hygiene, policies, payment). The salon owner writes the answers; only answered questions are uploaded.
+- `notify/telegram.json` — staff alerts in the Telegram group "Pencil – Thông báo": three one-step flows (Call API to the Telegram Bot API) started by the handoff, `Chờ chốt lịch` and `Chờ đổi/hủy` triggers. The bot token stays in `/root/chatbot/.env` (`TELEGRAM_BOT_TOKEN`) and is written into the flows when applied.
 - `pipeline/journey.json` — customer-journey pipeline "Hành trình khách" for the management demo: stages, one more tag with its AI Actions rule, and the triggers that move each guest's card. Built by hand in the UI from this file.
 
 ## Bot scope (2026-12-13)
