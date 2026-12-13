@@ -5,15 +5,15 @@
   "flows": [
     {
       "name": "báo nhân viên – cần hỗ trợ",
-      "text": "🙋 Khách cần nhân viên: {{full_name}} ({{user_channel}})\n{{inbox_link}}"
+      "text": "🙋 Khách cần nhân viên trả lời: {{full_name}} ({{user_channel}})\nBot đã báo khách là nhân viên sẽ nhắn trong vài phút. Mở link xem khách hỏi gì (ảnh mẫu, khiếu nại, hay câu bot không chắc) rồi trả lời ngay trong khung chat.\n{{inbox_link}}"
     },
     {
       "name": "báo nhân viên – chờ chốt lịch",
-      "text": "📅 Yêu cầu đặt lịch: {{full_name}} ({{user_channel}})\nDò Excel rồi nhắn xác nhận trong inbox.\n{{inbox_link}}"
+      "text": "📅 Khách mới đặt lịch: {{full_name}} ({{user_channel}})\nMở link xem ngày, giờ và chi nhánh khách chọn. Đối chiếu file Excel lịch hẹn xem giờ đó còn thợ không, rồi nhắn khách xác nhận (hoặc gợi ý giờ khác) ngay trong khung chat.\n{{inbox_link}}"
     },
     {
       "name": "báo nhân viên – chờ đổi/hủy",
-      "text": "🔁 Yêu cầu đổi/hủy lịch: {{full_name}} ({{user_channel}})\nDò Excel rồi nhắn xác nhận trong inbox (hủy thì đóng card).\n{{inbox_link}}"
+      "text": "🔁 Khách xin đổi hoặc hủy lịch: {{full_name}} ({{user_channel}})\nMở link xem khách muốn đổi sang giờ nào hay hủy. Nếu đổi, kiểm tra giờ mới trong Excel còn thợ không. Cập nhật Excel rồi nhắn khách xác nhận ngay trong khung chat.\n{{inbox_link}}"
     }
   ],
   "_step": {
