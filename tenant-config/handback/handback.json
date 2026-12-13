@@ -1,17 +1,20 @@
 {
-  "_purpose": "When staff hand a chat back to the bot, the AI starts fresh from that point, so it does not hand over again for a complaint staff already handled.",
+  "_purpose": "When staff hand a chat back to the bot, the AI starts fresh from that point, so it does not hand over again for a complaint staff already handled, and the pending tags come off, so the guest's next request applies them again and alerts staff.",
   "flows": [
     {
-      "name": "reset AI context",
+      "name": "bot nhận lại – xóa ngữ cảnh, gỡ thẻ chờ",
       "_note": "Already exists in the workspace: an empty Send Message start node, then Perform Action with Delete Message History.",
-      "steps": [{ "step": "Delete Message History", "stepType": "aiDeleteMessageHistory", "provider": "openaiCompatible" }]
+      "steps": [
+        { "step": "Remove Tag", "stepType": "removeContactTag", "tags": ["Chờ chốt lịch", "Chờ đổi/hủy"], "_why": "Only the pending tags: removing Quan tâm would restart the follow-up when the AI applies it again." },
+        { "step": "Delete Message History", "stepType": "aiDeleteMessageHistory", "provider": "openaiCompatible" }
+      ]
     }
   ],
   "triggers": [
     {
-      "name": "Conversation transferred to bot",
+      "name": "Bot nhận lại",
       "event": "conversationTransferredToBot",
-      "actions": [{ "type": "Start flow", "flow": "reset AI context" }]
+      "actions": [{ "type": "Start flow", "flow": "bot nhận lại – xóa ngữ cảnh, gỡ thẻ chờ" }]
     }
   ]
 }

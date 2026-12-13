@@ -9,11 +9,11 @@
     },
     {
       "name": "báo nhân viên – chờ chốt lịch",
-      "text": "📅 Yêu cầu đặt lịch: {{full_name}} ({{user_channel}})\nDò Excel, nhắn xác nhận, rồi gỡ thẻ Chờ chốt lịch.\n{{inbox_link}}"
+      "text": "📅 Yêu cầu đặt lịch: {{full_name}} ({{user_channel}})\nDò Excel rồi nhắn xác nhận trong inbox.\n{{inbox_link}}"
     },
     {
       "name": "báo nhân viên – chờ đổi/hủy",
-      "text": "🔁 Yêu cầu đổi/hủy lịch: {{full_name}} ({{user_channel}})\nDò Excel, nhắn xác nhận, rồi gỡ thẻ Chờ đổi/hủy (hủy thì đóng thẻ).\n{{inbox_link}}"
+      "text": "🔁 Yêu cầu đổi/hủy lịch: {{full_name}} ({{user_channel}})\nDò Excel rồi nhắn xác nhận trong inbox (hủy thì đóng card).\n{{inbox_link}}"
     }
   ],
   "_step": {
@@ -26,7 +26,7 @@
     "mapping": []
   },
   "triggers": [
-    { "name": "Conversation transferred to human", "actions": [{ "type": "Start flow", "flow": "báo nhân viên – cần hỗ trợ" }] },
+    { "name": "Chuyển nhân viên", "actions": [{ "type": "Start flow", "flow": "báo nhân viên – cần hỗ trợ" }] },
     { "name": "Chờ chốt lịch", "event": "Tag Applied", "actions": [{ "type": "Start flow", "flow": "báo nhân viên – chờ chốt lịch" }] },
     { "name": "Chờ đổi/hủy", "event": "Tag Applied", "actions": [{ "type": "Start flow", "flow": "báo nhân viên – chờ đổi/hủy" }] }
   ],

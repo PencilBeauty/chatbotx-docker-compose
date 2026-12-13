@@ -16,7 +16,7 @@ The salon narrowed the bot to the basics while bookings are still checked in the
 - It still calls `create_booking`, `reschedule_booking` and `cancel_booking`, so the ERP gets the request, but it never tells the guest a time is booked, full or failed: staff confirm every request against the sheet and message the guest. The ERP sends guests no messages, so a request the staff later turn down never reached the guest as confirmed.
 - Photos, links, designs, complaints, free-time questions it can't answer and anything unclear go to staff through `Connect user to Human`. A booking within an hour of now gets the hotline 0907 06 99 00 and goes to staff.
 - Off the agent: `estimate_price`, `check_free_slots`, Image Reader.
-- Tags renamed to Vietnamese for the staff (the AI Actions rules and triggers point at tag ids, so a rename keeps them): `interested` → `Quan tâm`, `booked` → `Chờ chốt lịch`, `declined` → `Không đặt`, `cancelled` → `Chờ đổi/hủy`. Staff remove `Chờ chốt lịch` / `Chờ đổi/hủy` (or close the card) once they have confirmed, so the next request applies the tag again and fires its trigger.
+- Tags renamed to Vietnamese for the staff (the AI Actions rules and triggers point at tag ids, so a rename keeps them): `interested` → `Quan tâm`, `booked` → `Chờ chốt lịch`, `declined` → `Không đặt`, `cancelled` → `Chờ đổi/hủy`. Handing the chat back to the bot (`Bot nhận lại`) removes `Chờ chốt lịch` / `Chờ đổi/hủy`, so the next request applies the tag again and fires its trigger. Staff never remove them by hand.
 
 ## Current state (2026-11-28)
 - Agent model: `anthropic/claude-haiku-5.5` through OpenRouter, set up as an OpenAI Compatible integration (base URL `https://openrouter.ai/api/v1`) because ChatbotX's built-in OpenRouter provider only offers a fixed model list. Groq's free tier (8K tokens per minute, 200K per day) ran out within one booking turn, and its paid tier was closed to new sign-ups. OpenRouter account settings: Zero Data Retention on for "All other models" (ZDR only), every data-training option off, provider Crusoe ignored (it returned the model's reasoning as the reply text). The model must read images, because the Image Reader system tool runs on the agent's own model. `openai/gpt-oss-120b` is text-only. `qwen/qwen3.7-flash` has no ZDR provider. `openai/gpt-5-nano` spent the whole 2048-token output budget on reasoning and returned nothing, and ChatbotX cannot set reasoning effort for an OpenAI Compatible model.
@@ -47,8 +47,8 @@ The salon narrowed the bot to the basics while bookings are still checked in the
 ## Follow-up (once)
 Order matters: each step points at something made in the step before.
 1. Contacts → Tags: create `Quan tâm`, `Chờ chốt lịch`, `Không đặt`.
-2. Flows: create `follow-up-1` and `follow-up-2`, each a Condition step (both rules, "all") whose true branch sends the message text from the file; the false branch ends.
-3. Sequences: create `follow-up-24h` with the two steps (delay, Send time window, flow).
+2. Flows: create `nhắn lại – lần 1` and `nhắn lại – lần 2`, each a Condition step (both rules, "all") whose true branch sends the message text from the file; the false branch ends.
+3. Sequences: create `nhắn lại sau 24h` with the two steps (delay, Send time window, flow).
 4. Triggers: create the five triggers, each named after the tag or event that fires it.
 5. AI Agent → AI Actions: add the three rules.
 
@@ -66,7 +66,7 @@ The worker is `1.23.0-pencil.5`: Image Reader's output limit is 4096 tokens inst
 ## Messages that are not bookings
 No tag or trigger per kind (broken nails, job seekers, sales pitches, ...): there are too many kinds to list.
 - The `interested` rule is written as what a customer does ("wants a nail service done"), not as a list of exceptions, so these messages never start the follow-up or move a pipeline card.
-- Complaints about the salon's work or service (broken nails, ...): the prompt hands over with `Connect user to Human` (ChatbotX's own handoff policy only hands over when the guest asks or the bot is stuck). The "Conversation transferred to human" trigger then stops the follow-up.
+- Complaints about the salon's work or service (broken nails, ...): the prompt hands over with `Connect user to Human` (ChatbotX's own handoff policy only hands over when the guest asks or the bot is stuck). The "Chuyển nhân viên" trigger then stops the follow-up.
 - Answers to other questions (job form, policies) come from the Knowledge FAQ.
 - After changing the `interested` rule text, update it in AI Agent → AI Actions.
 
@@ -88,21 +88,21 @@ Order matters: triggers point at the pipeline, its stages and the tags.
 1. Pipelines: create `Hành trình khách` with the five stages in order.
 2. Contacts → Tags: create `Chờ đổi/hủy`.
 3. AI Agent → AI Actions: add the `Chờ đổi/hủy` rule.
-4. Triggers: create `cancelled` and `Pipeline Item Status Changed`; add the actions in `pipeline/journey.json` to the existing `interested`, `booked`, `declined` triggers after their sequence action. Remove Tag is always the last action.
+4. Triggers: create `cancelled` and `Card đổi trạng thái`; add the actions in `pipeline/journey.json` to the existing `interested`, `booked`, `declined` triggers after their sequence action. Remove Tag is always the last action.
 
 Why it is built this way:
 - Triggers run pipeline actions directly, so no flows are needed. The agent itself cannot touch a pipeline (AI Actions only add or remove tags and assign), so each stage follows a tag.
 - The card is created when `interested` is first applied, not for every new contact, so people who are not customers (job seekers, broken-nail complaints, sales pitches) never reach the board. A tag fires its trigger only when newly applied, so a contact gets one card per journey.
 - Move to stage and Change status act on the contact's latest open card; a contact with no open card is skipped. Contacts tagged `interested` before the setup have no card, so test with a new Messenger contact.
-- Closing a card removes `interested`, `booked`, `declined` and `cancelled`, so the next enquiry starts a new journey with a new card and follow-up. `declined` and `cancelled` remove the tags themselves, because ChatbotX does not fire triggers from changes another trigger made (loop guard). `Pipeline Item Status Changed` covers cards staff close by hand, and stops the follow-up too. It cannot filter by status, so reopening a card removes the tags too.
+- Closing a card removes `interested`, `booked`, `declined` and `cancelled`, so the next enquiry starts a new journey with a new card and follow-up. `declined` and `cancelled` remove the tags themselves, because ChatbotX does not fire triggers from changes another trigger made (loop guard). `Card đổi trạng thái` covers cards staff close by hand, and stops the follow-up too. It cannot filter by status, so reopening a card removes the tags too.
 - Không chốt and Huỷ close the card (status lost); staff move a guest who showed up to Đã đến and set it to won.
 - The `interested` rule has no "has not booked" condition: a Messenger chat never ends, so a returning guest's old booking kept them from getting a card. It is not needed either, because `interested` stays on the contact until the card closes, and a tag that is already there fires nothing. `booked` only moves a card, so a booking without `interested` first has no card.
 
 ## Hand-back to the bot
 
-`handback/handback.json`: one trigger, built by hand in the UI, that starts the existing `reset AI context` flow (Delete Message History).
+`handback/handback.json`: one trigger, built by hand in the UI, that starts the existing `bot nhận lại – xóa ngữ cảnh, gỡ thẻ chờ` flow: Remove Tag (`Chờ chốt lịch`, `Chờ đổi/hủy`), then Delete Message History. Staff confirm a request by messaging the guest in the inbox, which pauses the bot; handing the chat back clears the pending tags.
 
-1. Triggers: create `Conversation transferred to bot` that starts the flow `reset AI context`.
+1. Triggers: create `Bot nhận lại` that starts the flow `bot nhận lại – xóa ngữ cảnh, gỡ thẻ chờ`.
 
 - The trigger fires whenever the bot is turned back on, by staff or by the automatic resume. Delete Message History moves the conversation's AI context marker to the latest message. The inbox keeps every message; the AI only stops reading what came before.
 - Without it the AI re-reads the whole chat after a hand-back, sees the complaint staff already handled, and hands over again.

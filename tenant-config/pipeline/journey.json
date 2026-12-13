@@ -19,6 +19,6 @@
     { "name": "Chờ chốt lịch", "_existing": "add this action after Remove Sequence", "actions": [{ "type": "Pipeline: Move to stage", "pipeline": "Hành trình khách", "stage": "Đã đặt lịch" }] },
     { "name": "Không đặt", "_existing": "add these actions after Remove Sequence", "actions": [{ "type": "Pipeline: Move to stage", "pipeline": "Hành trình khách", "stage": "Không chốt" }, { "type": "Pipeline: Change status", "pipeline": "Hành trình khách", "status": "lost" }, { "type": "Remove Tag", "tags": ["Quan tâm", "Chờ chốt lịch", "Không đặt", "Chờ đổi/hủy"] }] },
     { "name": "Chờ đổi/hủy", "event": "Tag Applied", "tag": "Chờ đổi/hủy", "_why": "The bot only notes the request. Staff confirm it against their schedule, then move the card to Huỷ by hand if it is a cancel; closing the card removes the tags.", "actions": [] },
-    { "name": "Pipeline Item Status Changed", "event": "Pipeline Item Status Changed", "pipeline": "Hành trình khách", "_when": "staff close a card by hand (won or lost)", "actions": [{ "type": "Remove Sequence", "sequence": "follow-up-24h" }, { "type": "Remove Tag", "tags": ["Quan tâm", "Chờ chốt lịch", "Không đặt", "Chờ đổi/hủy"] }] }
+    { "name": "Card đổi trạng thái", "event": "Pipeline Item Status Changed", "pipeline": "Hành trình khách", "_when": "staff close a card by hand (won or lost)", "actions": [{ "type": "Remove Sequence", "sequence": "nhắn lại sau 24h" }, { "type": "Remove Tag", "tags": ["Quan tâm", "Chờ chốt lịch", "Không đặt", "Chờ đổi/hủy"] }] }
   ]
 }
