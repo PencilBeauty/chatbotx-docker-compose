@@ -1,5 +1,5 @@
 {
-  "_purpose": "Tell staff in a Telegram group when a guest needs them. ChatbotX has no working staff notification, so each trigger starts a one-step flow that calls the Telegram Bot API.",
+  "_purpose": "Tell staff in a Telegram group when a guest needs them. ChatbotX has no working staff notification, so each trigger starts a flow that calls the Telegram Bot API, and calls it once more if the first call fails.",
   "_secret": "The bot token lives only in /root/chatbot/.env as TELEGRAM_BOT_TOKEN. It is substituted for <TELEGRAM_BOT_TOKEN> when applied; never commit it.",
   "_chat": "Group chat id <TELEGRAM_CHAT_ID>. It stays the same when members join; it changes if Telegram upgrades the group to a supergroup, then re-read it with getUpdates.",
   "flows": [
@@ -23,7 +23,8 @@
     "url": "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/sendMessage",
     "headers": [],
     "body": { "bodyType": "json", "jsonBody": "{\"chat_id\": <TELEGRAM_CHAT_ID>, \"text\": \"<flow text>\", \"disable_web_page_preview\": true}" },
-    "mapping": []
+    "mapping": [],
+    "onError": "A second performAction node with the same step, connected from this step's error state. ChatbotX does not retry a failed call, so a dropped connection (ECONNRESET) lost the alert. If Telegram received the first call and only the reply was lost, staff see the alert twice."
   },
   "triggers": [
     { "name": "Khách cần nhân viên", "event": "Conversation transferred to human", "conditionValue": "bot", "_why": "Only when the bot hands over (worker 1.28.0-pencil.2); a member replying or switching the bot off sends no alert. Set in the DB: saving this trigger in the UI may drop it. Chuyển nhân viên still stops the follow-up for both.", "actions": [{ "type": "Start flow", "flow": "báo nhân viên – cần hỗ trợ" }] },
