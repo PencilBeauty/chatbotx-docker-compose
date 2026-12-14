@@ -42,7 +42,7 @@ x-environment: &common-vars
 
 x-worker: &worker
   <<: [ *network, *depends-datastores ]
-  image: ghcr.io/pencilbeauty/chatbotx-worker:1.28.0-pencil.1
+  image: ghcr.io/pencilbeauty/chatbotx-worker:1.28.0-pencil.2
   platform: linux/amd64
   restart: unless-stopped
   extra_hosts:
@@ -125,7 +125,7 @@ services:
 
   builder:
     <<: [ *network, *depends-datastores ]
-    image: ghcr.io/chatbotxio/chatbotx-builder:1.28.0
+    image: ghcr.io/pencilbeauty/chatbotx-builder:1.28.0-pencil.1
     platform: linux/amd64
     restart: unless-stopped
     environment:
