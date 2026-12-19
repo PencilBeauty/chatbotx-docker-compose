@@ -10,11 +10,11 @@
     },
     {
       "name": "báo nhân viên – chờ chốt lịch",
-      "text": "📅 <b>Khách mới đặt lịch</b>\n👤 {{full_name}} — {{user_channel}}\n📍 {{lich_chi_nhanh}}\n🗓️ {{lich_ngay_gio}}\n💅 {{lich_dich_vu}}\n📞 ***{{lich_sdt}}\n{{lich_ghi_chu}}\n🔗 <a href=\"{{inbox_link}}\">Mở cuộc trò chuyện</a>"
+      "text": "📅 <b>Khách mới đặt lịch</b>\n👤 {{full_name}} — {{user_channel}}\n📍 {{lich_chi_nhanh}}\n🗓️ {{lich_ngay_gio}}\n💅 {{lich_dich_vu}}\n📞 ***{{lich_sdt}}\n📝 {{lich_ghi_chu}}\n🔗 <a href=\"{{inbox_link}}\">Mở cuộc trò chuyện</a>"
     },
     {
       "name": "báo nhân viên – chờ đổi/hủy",
-      "text": "🔁 <b>Khách xin đổi hoặc hủy lịch</b>\n👤 {{full_name}} — {{user_channel}}\n{{lich_ghi_chu}}\n📍 {{lich_chi_nhanh}}\n🗓️ {{lich_ngay_gio}}\n📞 ***{{lich_sdt}}\n🔗 <a href=\"{{inbox_link}}\">Mở cuộc trò chuyện</a>"
+      "text": "🔁 <b>Khách xin đổi hoặc hủy lịch</b>\n👤 {{full_name}} — {{user_channel}}\n📍 {{lich_chi_nhanh}}\n🗓️ {{lich_ngay_gio}}\n📞 ***{{lich_sdt}}\n📝 {{lich_ghi_chu}}\n🔗 <a href=\"{{inbox_link}}\">Mở cuộc trò chuyện</a>"
     }
   ],
   "_step": {

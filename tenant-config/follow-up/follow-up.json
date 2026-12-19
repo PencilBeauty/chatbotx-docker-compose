@@ -15,8 +15,8 @@
         "actions": [{ "type": "add_tag", "tag": "Quan tâm" }]
       },
       {
-        "when": "In this reply you noted a booking request (you called create_booking). Save these for staff, in Vietnamese: lich_chi_nhanh = the branch address; lich_ngay_gio = weekday, date and time, like \"T6 19/12/2026 18:00\"; lich_dich_vu = the service they want, or \"Khách chưa chọn\"; lich_sdt = the last 4 digits of their mobile; lich_ghi_chu = \"⚠️ Giờ này trên hệ thống đã kín\" if create_booking returned slot_taken, otherwise \"-\".",
-        "actions": [{ "type": "set_custom_field", "field": "lich_chi_nhanh" }, { "type": "set_custom_field", "field": "lich_ngay_gio" }, { "type": "set_custom_field", "field": "lich_dich_vu" }, { "type": "set_custom_field", "field": "lich_sdt" }, { "type": "set_custom_field", "field": "lich_ghi_chu" }, { "type": "add_tag", "tag": "Chờ chốt lịch" }]
+        "when": "In this reply you noted a booking request (you called create_booking). Save these for staff, in Vietnamese: lich_chi_nhanh = the branch address; lich_ngay_gio = weekday, date and time, like \"T6 19/12/2026 18:00\"; lich_dich_vu = the service they want, or \"Khách chưa chọn\"; lich_sdt = the last 4 digits of their mobile; lich_ghi_chu = what the guest asked staff to note, in their words, or \"Không có\".",
+        "actions": [{ "type": "set_custom_field", "field": "lich_chi_nhanh" }, { "type": "set_custom_field", "field": "lich_ngay_gio" }, { "type": "set_custom_field", "field": "lich_dich_vu" }, { "type": "set_custom_field", "field": "lich_sdt" }, { "type": "set_custom_field", "field": "lich_ghi_chu" }, { "type": "remove_tag", "tag": "Chờ chốt lịch", "_why": "re-applied so the alert fires for every request" }, { "type": "add_tag", "tag": "Chờ chốt lịch" }]
       },
       {
         "when": "The guest clearly says they don't want to book, or asks not to get more messages.",
