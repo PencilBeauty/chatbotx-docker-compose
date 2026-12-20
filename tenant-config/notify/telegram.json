@@ -1,5 +1,6 @@
 {
   "_onlyWhen": "📅 and 🔁 flows start with a Condition: send only when lich_ngay_gio is not empty (isNotEmpty), so a rule the model applies without filling the fields sends nothing.",
+  "_reminder": "After each 🙋/📅/🔁 alert the flow sets custom field cho_nv=1, then waits (window 01:00-16:00 UTC = 8h-23h VN, worker runs in UTC): Telegram ⏰ reminder at 5 min, hotline message to the guest at 8 min, then Telegram ⏰ every 5 min up to 60 min, each step only while cho_nv is set. Postgres trigger pencil_clear_cho_nv (notify/reminder-trigger.sql) clears cho_nv when staff send a message (senderType user, not an echo of a bot message within 60 s); the bot-reclaim flow clears it too. Chain is unrolled because a flow node may run at most 3 times per run. Re-check the trigger after a ChatbotX upgrade.",
   "_purpose": "Tell staff in a Telegram group when a guest needs them. ChatbotX has no working staff notification, so each trigger starts a flow that calls the Telegram Bot API, and calls it once more if the first call fails.",
   "_secret": "The bot token lives only in /root/chatbot/.env as TELEGRAM_BOT_TOKEN. It is substituted for <TELEGRAM_BOT_TOKEN> when applied; never commit it.",
   "_chat": "Group chat id <TELEGRAM_CHAT_ID>. It stays the same when members join; it changes if Telegram upgrades the group to a supergroup, then re-read it with getUpdates.",
