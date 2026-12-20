@@ -2,18 +2,19 @@
   "_purpose": "Tell staff in a Telegram group when a guest needs them. ChatbotX has no working staff notification, so each trigger starts a flow that calls the Telegram Bot API, and calls it once more if the first call fails.",
   "_secret": "The bot token lives only in /root/chatbot/.env as TELEGRAM_BOT_TOKEN. It is substituted for <TELEGRAM_BOT_TOKEN> when applied; never commit it.",
   "_chat": "Group chat id <TELEGRAM_CHAT_ID>. It stays the same when members join; it changes if Telegram upgrades the group to a supergroup, then re-read it with getUpdates.",
+  "_fields": "{{lich_*}} are contact custom fields the AI fills through set_custom_field actions on the Chờ chốt lịch and Chờ đổi/hủy rules (follow-up/follow-up.json, pipeline/journey.json) in the reply that applies the tag. The handback flow clears them.",
   "flows": [
     {
       "name": "báo nhân viên – cần hỗ trợ",
-      "text": "🙋 Khách cần nhân viên trả lời: {{full_name}} ({{user_channel}})\nBot đã báo khách là nhân viên sẽ nhắn trong vài phút. Mở link xem khách hỏi gì (ảnh mẫu, khiếu nại, hay câu bot không chắc) rồi trả lời ngay trong khung chat.\n{{inbox_link}}"
+      "text": "🙋 <b>Khách cần nhân viên</b>\n👤 {{full_name}} — {{user_channel}}\n🔗 <a href=\"{{inbox_link}}\">Mở cuộc trò chuyện</a>"
     },
     {
       "name": "báo nhân viên – chờ chốt lịch",
-      "text": "📅 Khách mới đặt lịch: {{full_name}} ({{user_channel}})\nMở link xem ngày, giờ và chi nhánh khách chọn. Đối chiếu file Excel lịch hẹn xem giờ đó còn thợ không, rồi nhắn khách xác nhận (hoặc gợi ý giờ khác) ngay trong khung chat.\n{{inbox_link}}"
+      "text": "📅 <b>Khách mới đặt lịch</b>\n👤 {{full_name}} — {{user_channel}}\n📍 {{lich_chi_nhanh}}\n🗓️ {{lich_ngay_gio}}\n💅 {{lich_dich_vu}}\n📞 {{phone}}\n📝 {{lich_ghi_chu}}\n🔗 <a href=\"{{inbox_link}}\">Mở cuộc trò chuyện</a>"
     },
     {
       "name": "báo nhân viên – chờ đổi/hủy",
-      "text": "🔁 Khách xin đổi hoặc hủy lịch: {{full_name}} ({{user_channel}})\nMở link xem khách muốn đổi sang giờ nào hay hủy. Nếu đổi, kiểm tra giờ mới trong Excel còn thợ không. Cập nhật Excel rồi nhắn khách xác nhận ngay trong khung chat.\n{{inbox_link}}"
+      "text": "🔁 <b>Khách xin đổi hoặc hủy lịch</b>\n👤 {{full_name}} — {{user_channel}}\n📍 {{lich_chi_nhanh}}\n🗓️ {{lich_ngay_gio}}\n📞 {{phone}}\n📝 {{lich_ghi_chu}}\n🔗 <a href=\"{{inbox_link}}\">Mở cuộc trò chuyện</a>"
     }
   ],
   "_step": {
@@ -22,7 +23,7 @@
     "method": "POST",
     "url": "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/sendMessage",
     "headers": [],
-    "body": { "bodyType": "json", "jsonBody": "{\"chat_id\": <TELEGRAM_CHAT_ID>, \"text\": \"<flow text>\", \"disable_web_page_preview\": true}" },
+    "body": { "bodyType": "json", "jsonBody": "{\"chat_id\": <TELEGRAM_CHAT_ID>, \"text\": \"<flow text>\", \"parse_mode\": \"HTML\", \"disable_web_page_preview\": true}" },
     "mapping": [],
     "onError": "A second performAction node with the same step, connected from this step's error state. ChatbotX does not retry a failed call, so a dropped connection (ECONNRESET) lost the alert. If Telegram received the first call and only the reply was lost, staff see the alert twice."
   },
