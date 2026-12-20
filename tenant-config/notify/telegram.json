@@ -1,4 +1,5 @@
 {
+  "_onlyWhen": "📅 and 🔁 flows start with a Condition: send only when lich_ngay_gio is not empty (isNotEmpty), so a rule the model applies without filling the fields sends nothing.",
   "_purpose": "Tell staff in a Telegram group when a guest needs them. ChatbotX has no working staff notification, so each trigger starts a flow that calls the Telegram Bot API, and calls it once more if the first call fails.",
   "_secret": "The bot token lives only in /root/chatbot/.env as TELEGRAM_BOT_TOKEN. It is substituted for <TELEGRAM_BOT_TOKEN> when applied; never commit it.",
   "_chat": "Group chat id <TELEGRAM_CHAT_ID>. It stays the same when members join; it changes if Telegram upgrades the group to a supergroup, then re-read it with getUpdates.",
