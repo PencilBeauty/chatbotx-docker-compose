@@ -1,6 +1,6 @@
 # Pencil Nails — câu hỏi thường gặp
 
-Cập nhật: 13/12/2026 — Bảo (combo và giá dịch vụ lẻ theo Ân, hotline)
+Cập nhật: 20/12/2026 — Bảo (combo và giá dịch vụ lẻ theo Ân, hotline)
 
 ## Tiện nghi
 
@@ -38,8 +38,8 @@ Trả lời: Dạ, chi nhánh Phan Xích Long nằm trên tuyến đường ăn 
 
 ## Giờ mở cửa
 
-Hỏi: Tiệm nhận khách muộn nhất lúc mấy giờ?
-Trả lời: Dạ, tiệm nhận khách muộn nhất lúc 20h30 ạ.
+Hỏi: Tiệm nhận khách từ mấy giờ đến mấy giờ, muộn nhất lúc mấy giờ?
+Trả lời: Dạ, tiệm nhận khách từ 9h đến 20h ạ.
 
 Hỏi: Lễ, Tết tiệm có mở cửa không?
 Trả lời: Dạ, tiệm nghỉ vào các ngày Lễ, Tết ạ.
