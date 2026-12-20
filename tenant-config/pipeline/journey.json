@@ -9,8 +9,8 @@
     "_where": "AI Agent PencilNails Chatbot → AI Actions",
     "rules": [
       {
-        "when": "In this reply you noted a request to change or cancel their booking (you called reschedule_booking or cancel_booking). Save these for staff, in Vietnamese: lich_chi_nhanh = the branch address; lich_ngay_gio = for a change \"old → new\" like \"T6 19/12 18:00 → T6 19/12 19:00\", for a cancel \"Hủy: \" and the booking's weekday, date and time; lich_dich_vu = the booking's service, or \"-\"; lich_sdt = the last 4 digits of their mobile; lich_ghi_chu = what the guest asked staff to note, in their words, or \"Không có\".",
-        "actions": [{ "type": "set_custom_field", "field": "lich_chi_nhanh" }, { "type": "set_custom_field", "field": "lich_ngay_gio" }, { "type": "set_custom_field", "field": "lich_dich_vu" }, { "type": "set_custom_field", "field": "lich_sdt" }, { "type": "set_custom_field", "field": "lich_ghi_chu" }, { "type": "remove_tag", "tag": "Chờ đổi/hủy", "_why": "re-applied so the alert fires for every request" }, { "type": "remove_tag", "tag": "Chờ chốt lịch" }, { "type": "add_tag", "tag": "Chờ đổi/hủy" }]
+        "when": "In this reply you noted a request to change or cancel their booking (you called reschedule_booking or cancel_booking). Save these for staff, in Vietnamese: lich_chi_nhanh = the branch address; lich_ngay_gio = for a change \"old → new\" like \"T6 19/12 18:00 → T6 19/12 19:00\", for a cancel \"Hủy: \" and the booking's weekday, date and time; lich_dich_vu = the booking's service, or \"-\"; lich_ghi_chu = what the guest asked staff to note, in their words, or \"Không có\".",
+        "actions": [{ "type": "set_custom_field", "field": "lich_chi_nhanh" }, { "type": "set_custom_field", "field": "lich_ngay_gio" }, { "type": "set_custom_field", "field": "lich_dich_vu" }, { "type": "set_custom_field", "field": "lich_ghi_chu" }, { "type": "remove_tag", "tag": "Chờ đổi/hủy", "_why": "re-applied so the alert fires for every request" }, { "type": "remove_tag", "tag": "Chờ chốt lịch" }, { "type": "add_tag", "tag": "Chờ đổi/hủy" }]
       }
     ]
   },

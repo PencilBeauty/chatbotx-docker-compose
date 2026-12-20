@@ -4,7 +4,6 @@
     { "name": "lich_chi_nhanh", "type": "shortText", "description": "Địa chỉ chi nhánh khách chọn" },
     { "name": "lich_ngay_gio", "type": "shortText", "description": "Thứ, ngày và giờ hẹn; khi đổi lịch ghi giờ cũ → giờ mới" },
     { "name": "lich_dich_vu", "type": "shortText", "description": "Dịch vụ khách muốn làm" },
-    { "name": "lich_sdt", "type": "shortText", "description": "4 số cuối số điện thoại của khách" },
     { "name": "lich_ghi_chu", "type": "shortText", "description": "Ghi chú cho nhân viên" }
   ],
   "aiActions": {
@@ -15,8 +14,8 @@
         "actions": [{ "type": "add_tag", "tag": "Quan tâm" }]
       },
       {
-        "when": "In this reply you called create_booking and it returned ok or slot_taken. Save these for staff, in Vietnamese: lich_chi_nhanh = the branch address; lich_ngay_gio = weekday, date and time, like \"T6 19/12/2026 18:00\"; lich_dich_vu = the service they want, or \"Khách chưa chọn\"; lich_sdt = the last 4 digits of their mobile; lich_ghi_chu = what the guest asked staff to note, in their words, or \"Không có\".",
-        "actions": [{ "type": "set_custom_field", "field": "lich_chi_nhanh" }, { "type": "set_custom_field", "field": "lich_ngay_gio" }, { "type": "set_custom_field", "field": "lich_dich_vu" }, { "type": "set_custom_field", "field": "lich_sdt" }, { "type": "set_custom_field", "field": "lich_ghi_chu" }, { "type": "remove_tag", "tag": "Chờ chốt lịch", "_why": "re-applied so the alert fires for every request" }, { "type": "add_tag", "tag": "Chờ chốt lịch" }]
+        "when": "In this reply you called create_booking and it returned ok or slot_taken. Save these for staff, in Vietnamese: lich_chi_nhanh = the branch address; lich_ngay_gio = weekday, date and time, like \"T6 19/12/2026 18:00\"; lich_dich_vu = the service they want, or \"Khách chưa chọn\"; lich_ghi_chu = what the guest asked staff to note, in their words, or \"Không có\".",
+        "actions": [{ "type": "set_custom_field", "field": "lich_chi_nhanh" }, { "type": "set_custom_field", "field": "lich_ngay_gio" }, { "type": "set_custom_field", "field": "lich_dich_vu" }, { "type": "set_custom_field", "field": "lich_ghi_chu" }, { "type": "remove_tag", "tag": "Chờ chốt lịch", "_why": "re-applied so the alert fires for every request" }, { "type": "add_tag", "tag": "Chờ chốt lịch" }]
       },
       {
         "when": "The guest clearly says they don't want to book, or asks not to get more messages.",
