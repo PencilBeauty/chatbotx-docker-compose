@@ -12,6 +12,7 @@ import { createBookingService } from "./booking-service.mjs"
 import { createManageService } from "./manage-service.mjs"
 import { BASES, createEstimator, EXTENSIONS, LEVELS, NAIL_ART, REMOVAL, STRENGTHEN } from "./estimate.mjs"
 import { log } from "./log.mjs"
+import { createSavedReplies } from "./saved-replies.mjs"
 
 const config = {
   port: Number(process.env.PORT ?? 8080),
@@ -30,6 +31,7 @@ const config = {
   resultTtlMs: Number(process.env.BOOKING_RESULT_TTL_MS ?? 86400000),
   catalogCacheMs: Number(process.env.CATALOG_CACHE_MS ?? 300000),
   salonTimeZone: process.env.SALON_TIME_ZONE ?? "Asia/Ho_Chi_Minh",
+  savedRepliesPath: process.env.SAVED_REPLIES_PATH ?? "/config/saved-replies.json",
   maxBodyBytes: 64 * 1024,
   defaultServiceIds: (process.env.DEFAULT_SERVICE_IDS ?? "").split(",").map(Number).filter((id) => id > 0),
 }
@@ -53,6 +55,8 @@ const manage = createManageService({ erp, salonTimeZone: config.salonTimeZone })
 
 const estimate = createEstimator({ erp: priceErp })
 
+const savedReplies = createSavedReplies(config.savedRepliesPath)
+
 const ERP_UNAVAILABLE = {
   status: "erp_unavailable",
   detail: "The salon system did not answer, so no salon data was read.",
@@ -66,6 +70,11 @@ const BOOKING_UNAVAILABLE = {
 const CHANGE_UNAVAILABLE = {
   status: "erp_unavailable",
   detail: "The salon system did not answer, so the change is not confirmed. find_my_bookings shows the booking's current state.",
+}
+
+const TEMPLATES_UNAVAILABLE = {
+  status: "unavailable",
+  detail: "The salon templates could not be read; write the reply yourself.",
 }
 
 const BOOKING_CODE = z.string().min(1).max(40).describe("booking_code from find_my_bookings or given earlier in this chat")
@@ -301,6 +310,16 @@ function buildServer() {
         ({ day, ...rest }) => manage.reschedule({ ...rest, date: resolveDay(day, config.salonTimeZone) }),
         CHANGE_UNAVAILABLE,
       ),
+  )
+
+  server.registerTool(
+    "saved_reply",
+    {
+      description: "The salon's own message templates. Call with the shortcut whose use fits, then send the text word for word, filling each [..] from the chat and leaving out lines already answered. status: ok = text; not_found = the templates that exist (shortcut, use).",
+      inputSchema: { shortcut: z.string().min(1).max(40) },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    (args) => runTool("saved_reply", args, savedReplies.get, TEMPLATES_UNAVAILABLE),
   )
 
   return server

@@ -23,11 +23,13 @@
     },
     {
       "shortcut": "xacnhan",
+      "staffOnly": true,
       "use": "Staff: booking confirmed against the schedule",
       "text": "Dạ tiệm xác nhận lịch hẹn của anh/chị lúc [giờ] [thứ, ngày] tại chi nhánh 📍[địa chỉ] ạ. Hẹn gặp anh/chị nha 💕"
     },
     {
       "shortcut": "giulich15p",
+      "staffOnly": true,
       "use": "Staff: hold policy, sent after confirming",
       "text": "Để thợ chuẩn bị chu đáo và không ảnh hưởng đến các ca đặt lịch sau, tiệm xin phép giữ lịch hẹn tối đa 15 phút ạ. Nếu mình có thay đổi kế hoạch hoặc đến trễ hơn, anh/chị nhắn tiệm sớm để tiệm chủ động sắp xếp ca trống tiếp theo cho mình nha 💕"
     },
