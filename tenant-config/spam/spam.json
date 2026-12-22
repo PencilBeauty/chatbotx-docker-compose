@@ -1,0 +1,9 @@
+{
+  "_purpose": "Stop spending model calls on spam. The AI action rule tags the guest Spam and starts a flow that turns the bot off for that conversation (no Telegram alert: disableBot is a flow_action, the 🙋 trigger fires only on a bot handover). Staff remove the tag and switch the bot back on if it was a mistake.",
+  "tag": { "id": "11832000000200001", "name": "Spam" },
+  "flow": { "id": "11832000000200002", "name": "chặn spam – tắt bot", "steps": ["disableBot"] },
+  "aiActionRule": {
+    "when": "The guest sends gibberish for the second time in a row, or insults or abuses the salon or you.",
+    "actions": ["add_tag Spam", "send_flow chặn spam – tắt bot"]
+  }
+}
