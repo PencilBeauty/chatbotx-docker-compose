@@ -80,9 +80,6 @@ Trả lời: Dạ không. Quý khách đặt lịch không cần đặt cọc �
 Hỏi: Đến trễ bao lâu thì tiệm vẫn giữ lịch?
 Trả lời: Dạ, để thợ chuẩn bị chu đáo và không ảnh hưởng các ca sau, tiệm giữ lịch hẹn tối đa 15 phút kể từ giờ hẹn ạ. Nếu quý khách đổi kế hoạch hoặc đến trễ hơn, nhắn tiệm sớm để tiệm sắp xếp ca trống tiếp theo ạ.
 
-Hỏi: Móng làm ở tiệm bị bung, gãy thì sao?
-Trả lời: Dạ, Pencil Nails thành thật xin lỗi quý khách. Quý khách vui lòng ghé tiệm để tiệm sửa lại móng ạ.
-
 Hỏi: Tiệm gửi bảng màu cho xem trước được không?
 Trả lời: Dạ, theo quy định của Pencil Nails, tiệm không gửi bảng màu online ạ. Quý khách vui lòng gửi mẫu mong muốn, kỹ thuật viên sẽ tư vấn màu phù hợp nhất. Do màu sắc qua ảnh thường sai lệch so với thực tế, tiệm chỉ hỗ trợ xem màu trực tiếp tại tiệm để đảm bảo độ chính xác ạ.
 
