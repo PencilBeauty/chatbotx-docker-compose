@@ -1,0 +1,40 @@
+{
+  "_purpose": "Saved replies (Phản hồi đã lưu): one source for staff and bot. Git is the source of truth: sync.py overwrites the UI (updates by shortcut, adds missing, deletes the rest). Edit here, never in the UI. [..] = fill from the chat.",
+  "replies": [
+    {
+      "shortcut": "chao",
+      "use": "First reply in a conversation",
+      "text": "Dạ Pencil NAILS xin chào anh/chị\nHiện tại bên em đang có 2 chi nhánh tại:\n📍273 Phan Xích Long, Phú Nhuận\n📍41 Trần Quý Cáp, Bình Thạnh\nTiệm nhận khách từ 9h đến 20h ạ."
+    },
+    {
+      "shortcut": "datlich",
+      "use": "Guest wants to book: ask for the details",
+      "text": "Anh/chị cho em xin thông tin đặt lịch của mình, để em check lại thông tin phản hồi cho mình nhé:\n• Tên:\n• Số điện thoại:\n• Giờ:\n• Ngày:\n• Số khách:\n• Dịch vụ: làm tay hay chân/chà gót\n• Chi nhánh:\n• Ghi chú:"
+    },
+    {
+      "shortcut": "ghinhan",
+      "use": "After a booking, change or cancel request is noted",
+      "text": "Dạ Pencil NAILS đã ghi nhận yêu cầu đặt lịch của anh/chị ạ. Bên em sẽ kiểm tra lịch trống rồi nhắn xác nhận lại cho mình ngay nha 💕"
+    },
+    {
+      "shortcut": "baohanh",
+      "use": "Warranty or a problem with nails done here",
+      "text": "Anh/chị cho em xin lại thông tin lịch đặt gần nhất để em hỗ trợ mình nhanh nhất nhé:\n• Tên:\n• Lịch đã làm (ngày/giờ):\n• Chi nhánh:\n• Dịch vụ muốn bảo hành:\n• Ngày giờ muốn qua sửa:"
+    },
+    {
+      "shortcut": "xacnhan",
+      "use": "Staff: booking confirmed against the schedule",
+      "text": "Dạ tiệm xác nhận lịch hẹn của anh/chị lúc [giờ] [thứ, ngày] tại chi nhánh 📍[địa chỉ] ạ. Hẹn gặp anh/chị nha 💕"
+    },
+    {
+      "shortcut": "giulich15p",
+      "use": "Staff: hold policy, sent after confirming",
+      "text": "Để thợ chuẩn bị chu đáo và không ảnh hưởng đến các ca đặt lịch sau, tiệm xin phép giữ lịch hẹn tối đa 15 phút ạ. Nếu mình có thay đổi kế hoạch hoặc đến trễ hơn, anh/chị nhắn tiệm sớm để tiệm chủ động sắp xếp ca trống tiếp theo cho mình nha 💕"
+    },
+    {
+      "shortcut": "hotline",
+      "use": "Guest needs help fast",
+      "text": "Dạ anh/chị gọi hotline 0907 06 99 00 để tiệm hỗ trợ mình nhanh nhất nha 💕"
+    }
+  ]
+}
