@@ -25,14 +25,48 @@
     "method": "POST",
     "url": "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/sendMessage",
     "headers": [],
-    "body": { "bodyType": "json", "jsonBody": "{\"chat_id\": <TELEGRAM_CHAT_ID>, \"text\": \"<flow text>\", \"parse_mode\": \"HTML\", \"disable_web_page_preview\": true}" },
+    "body": {
+      "bodyType": "json",
+      "jsonBody": "{\"chat_id\": <TELEGRAM_CHAT_ID>, \"text\": \"<flow text>\", \"parse_mode\": \"HTML\", \"disable_web_page_preview\": true}"
+    },
     "mapping": [],
     "onError": "A second performAction node with the same step, connected from this step's error state. ChatbotX does not retry a failed call, so a dropped connection (ECONNRESET) lost the alert. If Telegram received the first call and only the reply was lost, staff see the alert twice."
   },
   "triggers": [
-    { "name": "Khách cần nhân viên", "event": "Conversation transferred to human", "conditionValue": "bot", "_why": "Only when the bot hands over (worker 1.28.0-pencil.2); a member replying or switching the bot off sends no alert. Set in the DB: saving this trigger in the UI may drop it. Chuyển nhân viên still stops the follow-up for both.", "actions": [{ "type": "Start flow", "flow": "báo nhân viên – cần hỗ trợ" }] },
-    { "name": "Chờ chốt lịch", "event": "Tag Applied", "actions": [{ "type": "Start flow", "flow": "báo nhân viên – chờ chốt lịch" }] },
-    { "name": "Chờ đổi/hủy", "event": "Tag Applied", "actions": [{ "type": "Start flow", "flow": "báo nhân viên – chờ đổi/hủy" }] }
+    {
+      "name": "Khách cần nhân viên",
+      "event": "Conversation transferred to human",
+      "conditionValue": "bot",
+      "_why": "Only when the bot hands over (worker 1.28.0-pencil.2); a member replying or switching the bot off sends no alert. Set in the DB: saving this trigger in the UI may drop it. Chuyển nhân viên still stops the follow-up for both.",
+      "actions": [
+        {
+          "type": "Start flow",
+          "flow": "báo nhân viên – cần hỗ trợ"
+        }
+      ]
+    },
+    {
+      "name": "Chờ chốt lịch",
+      "event": "Tag Applied",
+      "actions": [
+        {
+          "type": "Start flow",
+          "flow": "báo nhân viên – chờ chốt lịch"
+        }
+      ]
+    },
+    {
+      "name": "Chờ đổi/hủy",
+      "event": "Tag Applied",
+      "actions": [
+        {
+          "type": "Start flow",
+          "flow": "báo nhân viên – chờ đổi/hủy"
+        }
+      ]
+    }
   ],
-  "_why": "Start flow is added to each trigger's existing actions; nothing else in them changes."
+  "_why": "Start flow is added to each trigger's existing actions; nothing else in them changes.",
+  "_spamGuard": "The 🙋 flow starts with the condition \"Không báo khách spam\" (tags notIn Spam): the spam flow turns the bot off with disableBot, which also fires conversationTransferredToHuman, so without it every spam chat would alert staff. Applied by scripts/skip_spam_alert.py.",
+  "_fieldOperations": "Flow steps store custom-field operation codes (O01 = set), not their API names; scripts map names through scripts/chatbotx_codes.py FieldOperationType. A name such as \"set\" makes worker 1.28 throw reading allowedTypes and skips the step. Fixed in live flows by scripts/map_field_operations.py."
 }
