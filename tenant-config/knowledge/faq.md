@@ -39,7 +39,7 @@ Trả lời: Dạ, chi nhánh Phan Xích Long nằm trên tuyến đường ăn 
 ## Giờ mở cửa
 
 Hỏi: Tiệm nhận khách từ mấy giờ đến mấy giờ, muộn nhất lúc mấy giờ?
-Trả lời: Dạ, tiệm nhận khách từ 9h đến 20h ạ.
+Trả lời: Dạ, tiệm mở cửa từ 9h đến 21h và nhận khách muộn nhất lúc 20h ạ. Quý khách đã đặt lịch thì tiệm giữ lịch tối đa 15 phút kể từ giờ hẹn ạ.
 
 Hỏi: Lễ, Tết tiệm có mở cửa không?
 Trả lời: Dạ, lịch mở cửa dịp Lễ, Tết thay đổi theo từng năm, tiệm sẽ kiểm tra và báo lại quý khách ạ.
