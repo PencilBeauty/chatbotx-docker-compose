@@ -22,10 +22,10 @@ export function createStaffAlerts({ enabled, botToken, chatId, inboxBaseUrl, fet
     return url.toString()
   }
 
-  function compose(kind, booking, previous, chat) {
+  function compose(kind, booking, previous, chat, taken) {
     const title = {
-      booked: "📅 <b>Khách mới đặt lịch</b>",
-      moved: "🔁 <b>Khách xin đổi lịch</b>",
+      booked: taken ? "📅 <b>Khách mới đặt lịch</b> (phần mềm báo giờ này đã kín)" : "📅 <b>Khách mới đặt lịch</b>",
+      moved: taken ? "🔁 <b>Khách xin đổi lịch</b> (phần mềm báo giờ mới đã kín)" : "🔁 <b>Khách xin đổi lịch</b>",
       cancelled: "🔁 <b>Khách xin hủy lịch</b>",
     }[kind]
     const lines = [title, `👤 ${escape(booking.full_name || "Khách")}`]
@@ -63,15 +63,17 @@ export function createStaffAlerts({ enabled, botToken, chatId, inboxBaseUrl, fet
   }
 
   async function notify(kind, payload, chat) {
-    if (!enabled || payload?.status !== "ok" || !payload.booking) {
+    const taken = kind !== "cancelled" && payload?.status === "slot_taken"
+    const booking = payload?.status === "ok" ? payload.booking : taken ? payload.request : undefined
+    if (!enabled || !booking) {
       return
     }
-    const { booking, previous } = payload
-    const key = [kind, booking.booking_code, booking.date, booking.time].join("|")
+    const previous = payload.previous ?? booking.previous
+    const key = [kind, booking.booking_code ?? booking.mobile, booking.date, booking.time].join("|")
     if (!firstTime(key)) {
       return
     }
-    const text = compose(kind, booking, previous, chat)
+    const text = compose(kind, booking, previous, chat, taken)
     for (const attempt of [1, 2]) {
       try {
         await post(text)

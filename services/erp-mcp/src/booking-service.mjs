@@ -57,7 +57,14 @@ export function createBookingService({ erp, desk, consents, bookingSource, priva
       }
     }
     if (!slots.some((slot) => slot.slice(11, 16) === time)) {
-      return { status: "slot_taken", date, weekday, time, free_ranges: toRanges(slots) }
+      return {
+        status: "slot_taken",
+        date,
+        weekday,
+        time,
+        free_ranges: toRanges(slots),
+        request: { full_name: name, mobile: phone, service: service.name, branch: branch.name, branch_address: branch.address, date, weekday, time, guests, note },
+      }
     }
     const draft = {
       service_ids: chosen.map((item) => item.service_id),

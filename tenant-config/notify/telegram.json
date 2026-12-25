@@ -1,22 +1,12 @@
 {
-  "_onlyWhen": "📅 and 🔁 flows start with a Condition: send only when lich_ngay_gio is not empty (isNotEmpty), so a rule the model applies without filling the fields sends nothing.",
-  "_reminder": "After each 🙋/📅/🔁 alert the flow sets custom field cho_nv=1, then waits (window 01:00-16:00 UTC = 8h-23h VN, worker runs in UTC): Telegram ⏰ reminder at 5 min, hotline message to the guest at 8 min, then Telegram ⏰ every 5 min up to 60 min, each step only while cho_nv is set. Postgres trigger pencil_clear_cho_nv (notify/reminder-trigger.sql) clears cho_nv when staff send a message (senderType user, not an echo of a bot message within 60 s); the bot-reclaim flow clears it too. Chain is unrolled because a flow node may run at most 3 times per run. Re-check the trigger after a ChatbotX upgrade.",
+  "_reminder": "Each 🙋/📅/🔁 flow sets custom field cho_nv=1, then (window 01:00-16:00 UTC = 8h-23h VN, worker runs in UTC): Telegram ⏰ at 5 min, hotline message to the guest at 8 min, Telegram ⏰ tagging Ân (tg://user?id=9137253664) at 15 min, then stops; each step only while cho_nv is set. Postgres trigger pencil_clear_cho_nv (reminder-trigger.sql) clears cho_nv when staff send a message. Built by scripts/rework_reminders.py.",
   "_purpose": "Tell staff in a Telegram group when a guest needs them. ChatbotX has no working staff notification, so each trigger starts a flow that calls the Telegram Bot API, and calls it once more if the first call fails.",
   "_secret": "The bot token lives only in /root/chatbot/.env as TELEGRAM_BOT_TOKEN. It is substituted for <TELEGRAM_BOT_TOKEN> when applied; never commit it.",
   "_chat": "Group chat id <TELEGRAM_CHAT_ID>. It stays the same when members join; it changes if Telegram upgrades the group to a supergroup, then re-read it with getUpdates.",
-  "_fields": "{{lich_*}} are contact custom fields the AI fills through set_custom_field actions on the Chờ chốt lịch and Chờ đổi/hủy rules (follow-up/follow-up.json, pipeline/journey.json) in the reply that applies the tag. The handback flow clears them.",
   "flows": [
     {
       "name": "báo nhân viên – cần hỗ trợ",
       "text": "🙋 <b>Khách cần nhân viên</b>\n👤 {{full_name}} — {{user_channel}}\n🔗 <a href=\"{{inbox_link}}\">Mở cuộc trò chuyện</a>"
-    },
-    {
-      "name": "báo nhân viên – chờ chốt lịch",
-      "text": "📅 <b>Khách mới đặt lịch</b>\n👤 {{full_name}} — {{user_channel}}\n📍 {{lich_chi_nhanh}}\n🗓️ {{lich_ngay_gio}}\n💅 {{lich_dich_vu}}\n📞 {{phone}}\n📝 {{lich_ghi_chu}}\n🔗 <a href=\"{{inbox_link}}\">Mở cuộc trò chuyện</a>"
-    },
-    {
-      "name": "báo nhân viên – chờ đổi/hủy",
-      "text": "🔁 <b>Khách xin đổi hoặc hủy lịch</b>\n👤 {{full_name}} — {{user_channel}}\n📍 {{lich_chi_nhanh}}\n🗓️ {{lich_ngay_gio}}\n📞 {{phone}}\n📝 {{lich_ghi_chu}}\n🔗 <a href=\"{{inbox_link}}\">Mở cuộc trò chuyện</a>"
     }
   ],
   "_step": {
@@ -68,5 +58,6 @@
   ],
   "_why": "Start flow is added to each trigger's existing actions; nothing else in them changes.",
   "_spamGuard": "The 🙋 flow starts with the condition \"Không báo khách spam\" (tags notIn Spam): the spam flow turns the bot off with disableBot, which also fires conversationTransferredToHuman, so without it every spam chat would alert staff. Applied by scripts/skip_spam_alert.py.",
-  "_fieldOperations": "Flow steps store custom-field operation codes (O01 = set), not their API names; scripts map names through scripts/chatbotx_codes.py FieldOperationType. A name such as \"set\" makes worker 1.28 throw reading allowedTypes and skips the step. Fixed in live flows by scripts/map_field_operations.py."
+  "_fieldOperations": "Flow steps store custom-field operation codes (O01 = set), not their API names; scripts map names through scripts/chatbotx_codes.py FieldOperationType. A name such as \"set\" makes worker 1.28 throw reading allowedTypes and skips the step. Fixed in live flows by scripts/map_field_operations.py.",
+  "_bookingAlerts": "📅 and 🔁 are sent by erp-mcp itself (STAFF_ALERTS=on, services/erp-mcp/src/staff-alert.mjs) from the booking the tool created, moved or cancelled, or from the request when the software reports the time taken; the worker passes the conversation id header, so the link is exact. The AI no longer fills lich_* fields (removed by scripts/drop_lich_fields.py); the 📅/🔁 flows only start the reminders when the rule toggles their tag."
 }

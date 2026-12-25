@@ -72,7 +72,8 @@ const staffAlerts = createStaffAlerts({
 function alerting(kind, chat, handler) {
   return async (args) => {
     const payload = await handler(args)
-    staffAlerts.notify(kind, payload, chat).catch((error) => log("warn", "staff_alert_failed", { kind, error: error.message }))
+    staffAlerts.notify(kind, { ...payload }, chat).catch((error) => log("warn", "staff_alert_failed", { kind, error: error.message }))
+    delete payload?.request
     return payload
   }
 }
