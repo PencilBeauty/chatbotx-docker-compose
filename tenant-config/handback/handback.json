@@ -1,15 +1,17 @@
 {
-  "_purpose": "When staff hand a chat back to the bot, the AI starts fresh from that point, so it does not hand over again for a complaint staff already handled, and the pending tags come off, so the guest's next request applies them again and alerts staff.",
+  "_purpose": "When the bot is turned back on, the pending tags and the reminder flag come off, so the guest's next request applies them again and alerts staff. History is not deleted here: the bot resumes lazily on the guest's next message, so deleting now would drop that message and leave the AI with an empty prompt. History is deleted at handover instead (notify/telegram.json, _history).",
   "flows": [
     {
-      "name": "bot nhận lại – xóa ngữ cảnh, gỡ thẻ chờ",
-      "_note": "Already exists in the workspace: an empty Send Message start node, then Perform Action with Delete Message History.",
+      "name": "bot nhận lại – gỡ thẻ chờ",
+      "_note": "Already exists in the workspace: an empty Send Message start node, then Perform Action.",
       "steps": [
         {
           "step": "Clear Custom Field",
           "stepType": "clearCustomField",
-          "fields": [],
-          "_why": "The next alert must not show the last request's details."
+          "fields": [
+            "cho_nv"
+          ],
+          "_why": "Stops the staff reminder chain."
         },
         {
           "step": "Remove Tag",
@@ -19,11 +21,6 @@
             "Chờ đổi/hủy"
           ],
           "_why": "Only the pending tags: removing Quan tâm would restart the follow-up when the AI applies it again."
-        },
-        {
-          "step": "Delete Message History",
-          "stepType": "aiDeleteMessageHistory",
-          "provider": "openaiCompatible"
         }
       ]
     }
@@ -35,7 +32,7 @@
       "actions": [
         {
           "type": "Start flow",
-          "flow": "bot nhận lại – xóa ngữ cảnh, gỡ thẻ chờ"
+          "flow": "bot nhận lại – gỡ thẻ chờ"
         }
       ]
     }
