@@ -88,8 +88,17 @@ export function createManageService({ erp, salonTimeZone }) {
     }
   }
 
-  function slotTaken(slots, date, time) {
-    return { status: "slot_taken", date, weekday: weekdayOf(date), time, free_ranges: toRanges(slots ?? []) }
+  function slotTaken(slots, date, time, booking) {
+    const weekday = weekdayOf(date)
+    const current = bookingReceipt(booking)
+    return {
+      status: "slot_taken",
+      date,
+      weekday,
+      time,
+      free_ranges: toRanges(slots ?? []),
+      request: { ...current, date, weekday, time, previous: { date: current.date, weekday: current.weekday, time: current.time } },
+    }
   }
 
   function moved(booking, previous) {
@@ -129,7 +138,7 @@ export function createManageService({ erp, salonTimeZone }) {
       return { status: "rejected", reason: "this booking's service or branch is no longer bookable in chat" }
     }
     if (!slots.some((slot) => slot.slice(11, 16) === time)) {
-      return slotTaken(slots, date, time)
+      return slotTaken(slots, date, time, booking)
     }
     const previous = bookingReceipt(booking)
     try {
@@ -139,7 +148,7 @@ export function createManageService({ erp, salonTimeZone }) {
         return NOT_FOUND
       }
       if (error instanceof ErpSlotTakenError || error.status === 409) {
-        return slotTaken(await freeSlotsFor(booking, date).catch(() => []), date, time)
+        return slotTaken(await freeSlotsFor(booking, date).catch(() => []), date, time, booking)
       }
       if (error instanceof ErpRejectedError) {
         return { status: "rejected", reason: error.message }

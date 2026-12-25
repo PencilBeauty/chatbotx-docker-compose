@@ -12,6 +12,8 @@ import { createBookingService } from "./booking-service.mjs"
 import { createManageService } from "./manage-service.mjs"
 import { BASES, createEstimator, EXTENSIONS, LEVELS, NAIL_ART, REMOVAL, STRENGTHEN } from "./estimate.mjs"
 import { log } from "./log.mjs"
+import { createSavedReplies } from "./saved-replies.mjs"
+import { createStaffAlerts } from "./staff-alert.mjs"
 
 const config = {
   port: Number(process.env.PORT ?? 8080),
@@ -30,7 +32,12 @@ const config = {
   resultTtlMs: Number(process.env.BOOKING_RESULT_TTL_MS ?? 86400000),
   catalogCacheMs: Number(process.env.CATALOG_CACHE_MS ?? 300000),
   salonTimeZone: process.env.SALON_TIME_ZONE ?? "Asia/Ho_Chi_Minh",
+  savedRepliesPath: process.env.SAVED_REPLIES_PATH ?? "/config/saved-replies.json",
   maxBodyBytes: 64 * 1024,
+  staffAlerts: process.env.STAFF_ALERTS === "on",
+  telegramBotToken: process.env.TELEGRAM_BOT_TOKEN,
+  telegramChatId: process.env.TELEGRAM_CHAT_ID,
+  inboxBaseUrl: process.env.INBOX_BASE_URL,
   defaultServiceIds: (process.env.DEFAULT_SERVICE_IDS ?? "").split(",").map(Number).filter((id) => id > 0),
 }
 
@@ -53,6 +60,24 @@ const manage = createManageService({ erp, salonTimeZone: config.salonTimeZone })
 
 const estimate = createEstimator({ erp: priceErp })
 
+const savedReplies = createSavedReplies(config.savedRepliesPath)
+
+const staffAlerts = createStaffAlerts({
+  enabled: config.staffAlerts && Boolean(config.telegramBotToken && config.telegramChatId),
+  botToken: config.telegramBotToken,
+  chatId: config.telegramChatId,
+  inboxBaseUrl: config.inboxBaseUrl,
+})
+
+function alerting(kind, chat, handler) {
+  return async (args) => {
+    const payload = await handler(args)
+    staffAlerts.notify(kind, { ...payload }, chat).catch((error) => log("warn", "staff_alert_failed", { kind, error: error.message }))
+    delete payload?.request
+    return payload
+  }
+}
+
 const ERP_UNAVAILABLE = {
   status: "erp_unavailable",
   detail: "The salon system did not answer, so no salon data was read.",
@@ -66,6 +91,11 @@ const BOOKING_UNAVAILABLE = {
 const CHANGE_UNAVAILABLE = {
   status: "erp_unavailable",
   detail: "The salon system did not answer, so the change is not confirmed. find_my_bookings shows the booking's current state.",
+}
+
+const TEMPLATES_UNAVAILABLE = {
+  status: "unavailable",
+  detail: "The salon templates could not be read; write the reply yourself.",
 }
 
 const BOOKING_CODE = z.string().min(1).max(40).describe("booking_code from find_my_bookings or given earlier in this chat")
@@ -104,7 +134,7 @@ async function runTool(name, args, handler, unavailable = ERP_UNAVAILABLE) {
   }
 }
 
-function buildServer() {
+function buildServer(chat = {}) {
   const server = new McpServer({ name: "pencil-erp", version: "1.10.0" })
 
   server.registerTool(
@@ -218,8 +248,8 @@ function buildServer() {
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     (args) =>
-      runTool("create_booking", args, ({ day, ...rest }) =>
-        booking.book({ ...rest, date: resolveDay(day, config.salonTimeZone) }),
+      runTool("create_booking", args, alerting("booked", chat, ({ day, ...rest }) =>
+        booking.book({ ...rest, date: resolveDay(day, config.salonTimeZone) })),
         BOOKING_UNAVAILABLE,
       ),
   )
@@ -275,7 +305,7 @@ function buildServer() {
       },
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     },
-    (args) => runTool("cancel_booking", args, manage.cancel, CHANGE_UNAVAILABLE),
+    (args) => runTool("cancel_booking", args, alerting("cancelled", chat, manage.cancel), CHANGE_UNAVAILABLE),
   )
 
   server.registerTool(
@@ -298,9 +328,19 @@ function buildServer() {
       runTool(
         "reschedule_booking",
         args,
-        ({ day, ...rest }) => manage.reschedule({ ...rest, date: resolveDay(day, config.salonTimeZone) }),
+        alerting("moved", chat, ({ day, ...rest }) => manage.reschedule({ ...rest, date: resolveDay(day, config.salonTimeZone) })),
         CHANGE_UNAVAILABLE,
       ),
+  )
+
+  server.registerTool(
+    "saved_reply",
+    {
+      description: "The salon's own message templates. Call with the shortcut whose use fits, then send the text word for word, filling each [..] from the chat and leaving out lines already answered. status: ok = text; not_found = the templates that exist (shortcut, use).",
+      inputSchema: { shortcut: z.string().min(1).max(40) },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    (args) => runTool("saved_reply", args, savedReplies.get, TEMPLATES_UNAVAILABLE),
   )
 
   return server
@@ -357,7 +397,14 @@ async function handleMcp(req, res) {
     sendJson(res, 400, { jsonrpc: "2.0", error: { code: -32700, message: error.message }, id: null })
     return
   }
-  const server = buildServer()
+  const header = (name) => {
+    const value = req.headers[name]
+    return typeof value === "string" && /^[0-9]{1,20}$/.test(value) ? value : undefined
+  }
+  const server = buildServer({
+    conversationId: header("x-chatbotx-conversation-id"),
+    workspaceId: header("x-chatbotx-workspace-id"),
+  })
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true })
   res.on("close", () => {
     transport.close()

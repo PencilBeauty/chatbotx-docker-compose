@@ -1,25 +1,44 @@
 {
-  "tags": ["Quan tâm", "Chờ chốt lịch", "Không đặt"],
-  "customFields": [
-    { "name": "lich_chi_nhanh", "type": "shortText", "description": "Địa chỉ chi nhánh khách chọn" },
-    { "name": "lich_ngay_gio", "type": "shortText", "description": "Thứ, ngày và giờ hẹn; khi đổi lịch ghi giờ cũ → giờ mới" },
-    { "name": "lich_dich_vu", "type": "shortText", "description": "Dịch vụ khách muốn làm" },
-    { "name": "lich_ghi_chu", "type": "shortText", "description": "Ghi chú cho nhân viên" }
+  "tags": [
+    "Quan tâm",
+    "Chờ chốt lịch",
+    "Không đặt"
   ],
+  "customFields": [],
   "aiActions": {
     "_where": "AI Agent PencilNails Chatbot → AI Actions",
     "rules": [
       {
         "when": "The guest wants a nail service done (asks about services, prices, free times or booking, or shares a design they want).",
-        "actions": [{ "type": "add_tag", "tag": "Quan tâm" }]
+        "actions": [
+          {
+            "type": "add_tag",
+            "tag": "Quan tâm"
+          }
+        ]
       },
       {
-        "when": "In this reply you called create_booking and it returned ok or slot_taken. Save these for staff, in Vietnamese: lich_chi_nhanh = the branch address; lich_ngay_gio = weekday, date and time, like \"T6 19/12/2026 18:00\"; lich_dich_vu = the service they want, or \"Khách chưa chọn\"; lich_ghi_chu = what the guest asked staff to note, in their words, or \"Không có\".",
-        "actions": [{ "type": "set_custom_field", "field": "lich_chi_nhanh" }, { "type": "set_custom_field", "field": "lich_ngay_gio" }, { "type": "set_custom_field", "field": "lich_dich_vu" }, { "type": "set_custom_field", "field": "lich_ghi_chu" }, { "type": "remove_tag", "tag": "Chờ chốt lịch", "_why": "re-applied so the alert fires for every request" }, { "type": "add_tag", "tag": "Chờ chốt lịch" }]
+        "when": "In this reply you called create_booking.",
+        "actions": [
+          {
+            "type": "remove_tag",
+            "tag": "Chờ chốt lịch",
+            "_why": "re-applied so the alert fires for every request"
+          },
+          {
+            "type": "add_tag",
+            "tag": "Chờ chốt lịch"
+          }
+        ]
       },
       {
         "when": "The guest clearly says they don't want to book, or asks not to get more messages.",
-        "actions": [{ "type": "add_tag", "tag": "Không đặt" }]
+        "actions": [
+          {
+            "type": "add_tag",
+            "tag": "Không đặt"
+          }
+        ]
       }
     ]
   },
@@ -30,8 +49,16 @@
         {
           "type": "condition",
           "all": [
-            { "field": "Last interaction (minutes ago)", "operator": ">=", "value": 110 },
-            { "field": "Last interaction (minutes ago)", "operator": "<=", "value": 1380 }
+            {
+              "field": "Last interaction (minutes ago)",
+              "operator": ">=",
+              "value": 110
+            },
+            {
+              "field": "Last interaction (minutes ago)",
+              "operator": "<=",
+              "value": 1380
+            }
           ],
           "false": "end"
         },
@@ -47,8 +74,16 @@
         {
           "type": "condition",
           "all": [
-            { "field": "Last interaction (minutes ago)", "operator": ">=", "value": 110 },
-            { "field": "Last interaction (minutes ago)", "operator": "<=", "value": 1380 }
+            {
+              "field": "Last interaction (minutes ago)",
+              "operator": ">=",
+              "value": 110
+            },
+            {
+              "field": "Last interaction (minutes ago)",
+              "operator": "<=",
+              "value": 1380
+            }
           ],
           "false": "end"
         },
@@ -63,15 +98,85 @@
     "name": "nhắn lại sau 24h",
     "_sendTime": "UTC: the worker runs in UTC and sequences have no time zone. 02:00-14:00 UTC = 09:00-21:00 Vietnam.",
     "steps": [
-      { "order": 1, "delay": { "hours": 2 }, "sendTime": { "start": "02:00", "end": "14:00", "days": "all" }, "flow": "nhắn lại – lần 1" },
-      { "order": 2, "delay": { "hours": 18 }, "sendTime": { "start": "02:00", "end": "14:00", "days": "all" }, "flow": "nhắn lại – lần 2" }
+      {
+        "order": 1,
+        "delay": {
+          "hours": 2
+        },
+        "sendTime": {
+          "start": "02:00",
+          "end": "14:00",
+          "days": "all"
+        },
+        "flow": "nhắn lại – lần 1"
+      },
+      {
+        "order": 2,
+        "delay": {
+          "hours": 18
+        },
+        "sendTime": {
+          "start": "02:00",
+          "end": "14:00",
+          "days": "all"
+        },
+        "flow": "nhắn lại – lần 2"
+      }
     ]
   },
   "triggers": [
-    { "name": "Quan tâm", "event": "Tag Applied", "tag": "Quan tâm", "actions": [{ "type": "Add Sequence", "sequence": "nhắn lại sau 24h" }] },
-    { "name": "Chờ chốt lịch", "event": "Tag Applied", "tag": "Chờ chốt lịch", "actions": [{ "type": "Remove Sequence", "sequence": "nhắn lại sau 24h" }] },
-    { "name": "Không đặt", "event": "Tag Applied", "tag": "Không đặt", "actions": [{ "type": "Remove Sequence", "sequence": "nhắn lại sau 24h" }] },
-    { "name": "Chuyển nhân viên", "event": "Conversation transferred to human", "actions": [{ "type": "Remove Sequence", "sequence": "nhắn lại sau 24h" }] },
-    { "name": "Khách hủy nhận tin", "event": "Contact Unsubscribed From Broadcast", "actions": [{ "type": "Remove Sequence", "sequence": "nhắn lại sau 24h" }] }
+    {
+      "name": "Quan tâm",
+      "event": "Tag Applied",
+      "tag": "Quan tâm",
+      "actions": [
+        {
+          "type": "Add Sequence",
+          "sequence": "nhắn lại sau 24h"
+        }
+      ]
+    },
+    {
+      "name": "Chờ chốt lịch",
+      "event": "Tag Applied",
+      "tag": "Chờ chốt lịch",
+      "actions": [
+        {
+          "type": "Remove Sequence",
+          "sequence": "nhắn lại sau 24h"
+        }
+      ]
+    },
+    {
+      "name": "Không đặt",
+      "event": "Tag Applied",
+      "tag": "Không đặt",
+      "actions": [
+        {
+          "type": "Remove Sequence",
+          "sequence": "nhắn lại sau 24h"
+        }
+      ]
+    },
+    {
+      "name": "Chuyển nhân viên",
+      "event": "Conversation transferred to human",
+      "actions": [
+        {
+          "type": "Remove Sequence",
+          "sequence": "nhắn lại sau 24h"
+        }
+      ]
+    },
+    {
+      "name": "Khách hủy nhận tin",
+      "event": "Contact Unsubscribed From Broadcast",
+      "actions": [
+        {
+          "type": "Remove Sequence",
+          "sequence": "nhắn lại sau 24h"
+        }
+      ]
+    }
   ]
 }
