@@ -3,11 +3,11 @@ const RELATIVE_OFFSETS = { today: 0, tomorrow: 1, day_after: 2 }
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 
 export const DAY_PATTERN = new RegExp(
-  `^(today|tomorrow|day_after|(next_week )?(${WEEKDAY_NAMES.join("|")})|\\d{4}-\\d{2}-\\d{2})$`,
+  `^(today|tomorrow|day_after|((next_week|week_after_next) )?(${WEEKDAY_NAMES.join("|")})|\\d{4}-\\d{2}-\\d{2})$`,
 )
 
 export const DAY_DESCRIPTION =
-  "The day the guest means, as they said it: today | tomorrow | day_after | a weekday (e.g. friday = the nearest one from today) | next_week <weekday> (that weekday in the week after this one, weeks start Monday) | YYYY-MM-DD for an explicit date. Some languages name weekdays by number with their own counting; convert by that language's convention. The salon clock resolves it; use the returned date and weekday."
+  "The day the guest means, as they said it: today | tomorrow | day_after | a weekday (e.g. friday = the nearest one from today) | next_week <weekday> (that weekday in the week after this one, weeks start Monday) | week_after_next <weekday> (one week later than next_week) | YYYY-MM-DD for an explicit date. Some languages name weekdays by number with their own counting; convert by that language's convention. The salon clock resolves it; use the returned date and weekday."
 
 function todayIn(timeZone) {
   return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date())
@@ -49,9 +49,10 @@ export function resolveDay(day, timeZone) {
   const [prefix, name] = day.includes(" ") ? day.split(" ") : [null, day]
   const target = WEEKDAY_NAMES.indexOf(name)
   const current = toUtc(today).getUTCDay()
-  if (prefix === "next_week") {
+  if (prefix === "next_week" || prefix === "week_after_next") {
     const daysToNextMonday = ((8 - current) % 7) || 7
-    return plusDays(today, daysToNextMonday + ((target + 6) % 7))
+    const extraWeek = prefix === "week_after_next" ? 7 : 0
+    return plusDays(today, daysToNextMonday + extraWeek + ((target + 6) % 7))
   }
   return plusDays(today, (target - current + 7) % 7)
 }
