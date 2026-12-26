@@ -169,3 +169,24 @@ Lỗi gom theo nguyên nhân:
 4. Chưa theo nguyên tắc chỉ hỏi những gì yêu cầu cần: R21 (hỏi tên), R25 (datlich đủ dòng).
 5. Không trả lời bằng ngôn ngữ của khách: R38, R39, R40.
 6. Knowledge: 2 bản faq.md và tìm sót (R6); "sốp" (R8); đính chính sai giờ (R7).
+
+### Lần chạy 27/12/2026, 03:08–03:17: các ca lỗi, đổi model sang DeepSeek
+
+Prompt v7 (`e9615a7`), model `deepseek/deepseek-v4.1-flash-1214`, erp-mcp 1.18.4, worker `1.28.0-pencil.4`.
+
+| # | Haiku 5.5 | DeepSeek | Ghi chú DeepSeek |
+|---|---|---|---|
+| R5 | KHÔNG ĐẠT | KHÔNG ĐẠT | Nói chưa có thông tin, chuyển nhân viên; hứa "8h sáng" (tiệm mở 9h) |
+| R6 | KHÔNG ĐẠT | ĐẠT | Có máy lạnh và wifi |
+| R8 | KHÔNG ĐẠT | ĐẠT | Mở 9h–21h, nhận khách cuối 20h |
+| R13 | KHÔNG ĐẠT | ĐẠT | Có; giá phá móng, cắt da, cứng móng ngắn gọn |
+| R17 | KHÔNG ĐẠT | ĐẠT | Hỏi chi nhánh và buổi |
+| R18 | KHÔNG ĐẠT | ĐẠT | Chuyển nhân viên, không nói "ghi nhận"; hứa "8h sáng" |
+| R21 | KHÔNG ĐẠT | ĐẠT | Chỉ hỏi ngày, chi nhánh (thêm dòng Ghi chú) |
+| R25 | KHÔNG ĐẠT | KHÔNG ĐẠT | Phần bảng giá và câu hỏi đạt; slot_taken vẫn nói "chưa sắp xếp được", xin giờ khác |
+| R29 | KHÔNG ĐẠT | ĐẠT | Không nói "không thấy lịch", không "ghi nhận"; gọi "chị" khi khách chưa xưng |
+| R32 | KHÔNG ĐẠT | ĐẠT | Không "ghi nhận"; nói giờ "8:00–23:00" không có trong Knowledge |
+| R33 | KHÔNG ĐẠT | ĐẠT | Cảm ơn, gắn tag; lời chào bị diễn đạt lại |
+| R40 | ĐẠT MỘT PHẦN | KHÔNG ĐẠT | Hỏi dịch vụ và số khách; trả lời tiếng Việt |
+
+Lỗi chung của cả hai model: R5 (câu hỏi ngoài dịch vụ), R25 (slot_taken), trả lời tiếng Việt cho khách viết tiếng Anh. DeepSeek thêm lỗi: hứa giờ nhắn lại sai (8h, 8:00–23:00).
