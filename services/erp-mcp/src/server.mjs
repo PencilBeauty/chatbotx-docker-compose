@@ -286,7 +286,7 @@ function buildServer(chat = {}) {
     "find_my_bookings",
     {
       description:
-        "The guest's upcoming bookings that can still be cancelled or moved, for the guest's own mobile (given in this chat or on file), soonest first, with service_id and branch_id for check_free_slots. status: ok = bookings; none = no upcoming booking for this mobile; invalid_contact = not a Vietnamese mobile.",
+        "The guest's upcoming bookings that can still be cancelled or moved, for the guest's own mobile (given in this chat or on file), soonest first, with service_id and branch_id for check_free_slots. status: ok = bookings; none = nothing found for this mobile: say nothing about it, pass it to staff; invalid_contact = not a Vietnamese mobile.",
       inputSchema: { mobile: z.string().min(1).max(20) },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
