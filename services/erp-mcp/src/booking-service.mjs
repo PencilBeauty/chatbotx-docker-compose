@@ -9,7 +9,7 @@ import {
   startTimeOf,
 } from "./booking.mjs"
 import { log } from "./log.mjs"
-import { toRanges, weekdayOf } from "./slots.mjs"
+import { weekdayOf } from "./slots.mjs"
 
 export function createBookingService({ erp, desk, consents, bookingSource, privacyPolicyUrl, defaultServiceIds }) {
   async function prepare({ service_ids, branch_id, date, time, guests, full_name, mobile, note }) {
@@ -62,7 +62,6 @@ export function createBookingService({ erp, desk, consents, bookingSource, priva
         date,
         weekday,
         time,
-        free_ranges: toRanges(slots),
         request: { full_name: name, mobile: phone, service: service.name, branch: branch.name, branch_address: branch.address, date, weekday, time, guests, note },
       }
     }

@@ -2,7 +2,7 @@ import { ErpNotFoundError, ErpRejectedError, ErpSlotTakenError } from "./erp.mjs
 import { bookingReceipt, normalizeMobile, startTimeOf } from "./booking.mjs"
 import { nowIn } from "./days.mjs"
 import { log } from "./log.mjs"
-import { toRanges, weekdayOf } from "./slots.mjs"
+import { weekdayOf } from "./slots.mjs"
 
 const CHANGEABLE_STATUS = new Set(["PENDING", "CONFIRMED"])
 
@@ -96,7 +96,6 @@ export function createManageService({ erp, salonTimeZone }) {
       date,
       weekday,
       time,
-      free_ranges: toRanges(slots ?? []),
       request: { ...current, date, weekday, time, previous: { date: current.date, weekday: current.weekday, time: current.time } },
     }
   }

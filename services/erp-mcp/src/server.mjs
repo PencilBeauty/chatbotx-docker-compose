@@ -223,7 +223,7 @@ function buildServer(chat = {}) {
     "create_booking",
     {
       description:
-        "Books a visit: re-checks the time is free, then creates the booking. Call it once. Repeats for the same mobile and time return already_booked, never a second booking. status: ok = booked (booking, privacy_policy_url); already_booked = this mobile has an active overlapping booking (booking); slot_taken = not free, nothing booked (free_ranges); invalid_contact = fields in invalid rejected (Vietnamese mobiles only); invalid = id or date rejected (reason); rejected = salon system refused, nothing booked (reason). Dates come back with their weekday (English name; say it in the guest's language).",
+        "Books a visit: re-checks the time is free, then creates the booking. Call it once. Repeats for the same mobile and time return already_booked, never a second booking. status: ok = booked (booking, privacy_policy_url); already_booked = this mobile has an active overlapping booking (booking); slot_taken = the request is passed to staff, nothing booked; invalid_contact = fields in invalid rejected (Vietnamese mobiles only); invalid = id or date rejected (reason); rejected = salon system refused, nothing booked (reason). Dates come back with their weekday (English name; say it in the guest's language).",
       inputSchema: {
         service_ids: z
           .array(z.number().int().positive())
@@ -312,7 +312,7 @@ function buildServer(chat = {}) {
     "reschedule_booking",
     {
       description:
-        "Moves one of the guest's bookings to a new day and time, same service, branch and guests. Re-checks the time is free first. status: ok = moved (booking, previous); slot_taken = not free, nothing changed (free_ranges that day); unchanged = already at that time; not_found = this mobile has no booking with that code, say nothing about it; not_changeable = already started or done (booking_status); rejected or invalid = nothing changed (reason); invalid_contact. Dates come back with their weekday (English name; say it in the guest's language).",
+        "Moves one of the guest's bookings to a new day and time, same service, branch and guests. Re-checks the time is free first. status: ok = moved (booking, previous); slot_taken = the request is passed to staff, nothing changed; unchanged = already at that time; not_found = this mobile has no booking with that code, say nothing about it; not_changeable = already started or done (booking_status); rejected or invalid = nothing changed (reason); invalid_contact. Dates come back with their weekday (English name; say it in the guest's language).",
       inputSchema: {
         booking_code: BOOKING_CODE,
         mobile: z.string().min(1).max(20),
