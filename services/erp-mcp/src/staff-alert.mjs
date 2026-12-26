@@ -24,7 +24,9 @@ export function createStaffAlerts({ enabled, botToken, chatId, inboxBaseUrl, fet
 
   function compose(kind, booking, previous, chat, taken) {
     const title = {
-      booked: taken ? "📅 <b>Khách mới đặt lịch</b> (phần mềm báo giờ này đã kín)" : "📅 <b>Khách mới đặt lịch</b>",
+      booked: booking.existing_code
+        ? `➕ <b>Khách đã có lịch ${escape(booking.existing_code)} giờ này, xin đặt thêm</b> (chưa tạo lịch mới)`
+        : taken ? "📅 <b>Khách mới đặt lịch</b> (phần mềm báo giờ này đã kín)" : "📅 <b>Khách mới đặt lịch</b>",
       moved: taken ? "🔁 <b>Khách xin đổi lịch</b> (phần mềm báo giờ mới đã kín)" : "🔁 <b>Khách xin đổi lịch</b>",
       cancelled: "🔁 <b>Khách xin hủy lịch</b>",
     }[kind]
@@ -63,7 +65,7 @@ export function createStaffAlerts({ enabled, botToken, chatId, inboxBaseUrl, fet
   }
 
   async function notify(kind, payload, chat) {
-    const taken = kind !== "cancelled" && payload?.status === "slot_taken"
+    const taken = kind !== "cancelled" && (payload?.status === "slot_taken" || payload?.status === "already_booked")
     const booking = payload?.status === "ok" ? payload.booking : taken ? payload.request : undefined
     if (!enabled || !booking) {
       return

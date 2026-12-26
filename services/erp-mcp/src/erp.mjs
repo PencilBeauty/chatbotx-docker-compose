@@ -158,9 +158,19 @@ export function createErpClient({ erpBaseUrl, erpTenantId, erpChatbotKey, erpTim
         headers: chatbotKey,
       }),
 
+    // Newest start first: read pages until bookings reach yesterday, so cancelled
+    // future bookings never hide an active one.
     bookingsByMobile: async (mobile) => {
-      const page = await request(`/v1/public/bookings?${new URLSearchParams({ mobile, size: "5" })}`, { headers: chatbotKey })
-      return page.content ?? []
+      const since = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10)
+      const bookings = []
+      for (let page = 0, last = false; !last && page < 10; page += 1) {
+        const query = new URLSearchParams({ mobile, size: "50", page: String(page) })
+        const body = await request(`/v1/public/bookings?${query}`, { headers: chatbotKey })
+        const content = body.content ?? []
+        bookings.push(...content)
+        last = (body.last ?? true) || content.length === 0 || content.at(-1).start_time < since
+      }
+      return bookings
     },
   }
 }

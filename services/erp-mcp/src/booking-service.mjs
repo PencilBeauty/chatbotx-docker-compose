@@ -54,6 +54,7 @@ export function createBookingService({ erp, desk, consents, bookingSource, priva
       return {
         status: "already_booked",
         booking: bookingReceipt(booked),
+        request: { full_name: name, mobile: phone, service: service.name, branch: branch.name, branch_address: branch.address, date, weekday, time, guests, note, existing_code: booked.booking_code },
       }
     }
     if (!slots.some((slot) => slot.slice(11, 16) === time)) {
