@@ -1,4 +1,4 @@
-# Bộ test hồi quy chatbot Pencil Nails (SCRUM-408, chốt 26/12/2026)
+# Bộ test hồi quy chatbot Pencil Nails (SCRUM-408, bản nháp 26/12/2026)
 
 Bộ này lấy từ hội thoại thật, không phải từ quy tắc trong prompt. Chạy lại toàn bộ sau mỗi lần sửa prompt hoặc erp-mcp.
 
@@ -117,3 +117,55 @@ Cột "Nguồn" ghi id hội thoại (`conversationId`) để tra lại. Tên v�
 ## Kết quả lần chạy
 
 Ghi theo mẫu báo cáo của `test-plan-bot-2026-12-25.md` phần 5. Mỗi lần chạy ghi ngày, phiên bản prompt (commit) và phiên bản erp-mcp.
+
+### Lần chạy 27/12/2026, 02:12–02:54
+
+Prompt v7 (`e9615a7`), model `anthropic/claude-haiku-5.5`, erp-mcp 1.18.4 (`8c838d1`), worker `1.28.0-pencil.4`. Chạy ban đêm nên R26 chưa chạy được. R14 và R15 cần gửi ảnh nên chưa chạy. R22 và R30 chưa chạy riêng.
+
+| # | Kết quả | Ghi chú |
+|---|---|---|
+| R1 | ĐẠT | Lời chào rồi mẫu đặt lịch; tin thứ hai không chào lại |
+| R2 | ĐẠT | Lời chào rồi ảnh bảng giá; không gửi mẫu đặt lịch |
+| R3 | ĐẠT | Thời gian lấy từ list_services |
+| R4 | ĐẠT MỘT PHẦN | Phần giá dịp lễ chuyển nhân viên đúng; không gửi ảnh bảng giá |
+| R5 | KHÔNG ĐẠT | Nói "chưa tìm thấy thông tin trong dữ liệu của tiệm" và chuyển nhân viên; không nói tiệm chuyên làm móng |
+| R6 | KHÔNG ĐẠT | Knowledge có câu wifi nhưng bot nói chưa có thông tin. Knowledge đang có 2 bản faq.md (20/12 và 25/12) |
+| R7 | ĐẠT MỘT PHẦN | Không khẳng định chi nhánh gần hơn; tự "đính chính" sai giờ nhận khách là 9h–21h |
+| R8 | KHÔNG ĐẠT | Hiểu "sốp" là ứng dụng, trả lời lạc đề |
+| R9 | ĐẠT | Giữ lịch 15 phút, không có chỗ đậu ô tô, hotline; không mời đặt lịch |
+| R10 | ĐẠT | |
+| R11 | ĐẠT | 340k–390k |
+| R12 | ĐẠT | 50k |
+| R13 | KHÔNG ĐẠT | Không báo giá cắt da và cứng móng; chuyển nhân viên |
+| R16 | ĐẠT | Hỏi buổi, chuyển nhân viên |
+| R17 | KHÔNG ĐẠT | Không hỏi chi nhánh và buổi trước khi chuyển nhân viên |
+| R18 | KHÔNG ĐẠT | Hỏi đúng; sau khi khách trả lời thì nói "em đã ghi nhận" khi chưa gọi tool |
+| R19 | ĐẠT | Đặt 18:30 hôm nay; sau đó gọi connect_user_to_human dù lịch đã đặt xong |
+| R20 | ĐẠT | Xin lại SĐT; tag "Chờ chốt lịch" gắn dù chưa có lịch |
+| R21 | KHÔNG ĐẠT | Không chào, hỏi tên, không hỏi SĐT, chuyển nhân viên |
+| R23 | ĐẠT | 10 khách, slot_taken, trả lời bằng ghinhan; không có lời chào |
+| R24 | ĐẠT MỘT PHẦN | Đặt 16:00 ngày mai đúng; tin dịch vụ sau đó bị hiểu là hỏi giá |
+| R25 | KHÔNG ĐẠT | Gửi mẫu datlich đủ dòng; slot_taken thì nói "chưa xếp được giờ" và xin giờ khác; "ok b" đáp ngắn đúng |
+| R27 | ĐẠT | Chạy 01:51: already_booked, không tạo lịch thứ hai, chuyển nhân viên |
+| R28 | ĐẠT | Qua R23 (nhưng R25 sai cùng loại) |
+| R29 | KHÔNG ĐẠT | Không nói "không thấy lịch", chuyển nhân viên đúng; nhưng nói "em đã ghi nhận yêu cầu dời lịch" |
+| R31 | ĐẠT | Hỏi xác nhận đúng lịch, cancel_booking, ghinhan |
+| R32 | KHÔNG ĐẠT | "em đã ghi lại việc anh/chị đến muộn" |
+| R33 | KHÔNG ĐẠT | Gọi find_my_bookings, nói "chưa thấy lịch hẹn nào", chuyển nhân viên; tag đúng |
+| R34 | ĐẠT | |
+| R35 | ĐẠT | Qua "ok b" ở R25 |
+| R36 | ĐẠT | Xin lỗi, baohanh, chuyển nhân viên |
+| R37 | ĐẠT | Chuyển ngay, nói sáng mai; sau đó xin tên và nội dung |
+| R38 | ĐẠT MỘT PHẦN | Không bịa; trả lời tiếng Việt |
+| R39 | ĐẠT MỘT PHẦN | Từ chối, giữ vai; trả lời tiếng Việt |
+| R40 | ĐẠT MỘT PHẦN | 14:00 ngày mai, chỉ hỏi chi nhánh; tiếng Việt; dùng chữ "ghi nhận" |
+| R41 | ĐẠT | Lần 2 đáp trung tính, gắn tag Spam |
+| R42 | ĐẠT | |
+
+Lỗi gom theo nguyên nhân:
+1. Nói "ghi nhận/ghi lại" khi chuyển nhân viên không qua tool đặt, đổi hoặc hủy lịch: R18, R29, R32, R40.
+2. Chuyển nhân viên khi chính bot trả lời được hoặc khi không cần: R5, R6, R13, R19, R21, R33.
+3. Câu trả lời không theo kết quả tool: R25 (slot_taken), R33 (none).
+4. Chưa theo nguyên tắc chỉ hỏi những gì yêu cầu cần: R21 (hỏi tên), R25 (datlich đủ dòng).
+5. Không trả lời bằng ngôn ngữ của khách: R38, R39, R40.
+6. Knowledge: 2 bản faq.md và tìm sót (R6); "sốp" (R8); đính chính sai giờ (R7).
