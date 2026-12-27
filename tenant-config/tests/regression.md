@@ -277,3 +277,13 @@ Còn mở:
 - datlich lúc không bỏ các dòng khách đã trả lời.
 - R7: nói chi nhánh nào gần hơn, cần quyết định có cho phép hay không.
 - Flow nhắc nhở gửi hotline sau 3 phút khi nhân viên chưa trả lời: đúng thiết kế, nhưng có thể chen vào giữa lúc khách đang nhắn.
+
+### Lần chạy 27/12/2026, 14:45: R7 sau khi thêm link bản đồ; erp-mcp 1.18.9
+
+- list_branches trả thêm map_url: lấy `google_map_link` của ERP nếu có, nếu không thì tạo từ tọa độ của chi nhánh.
+- Prompt v9 có thêm quy tắc: khi khách hỏi chi nhánh nào gần hơn hoặc đường đi, bot gửi địa chỉ kèm map_url của từng chi nhánh và không tự đánh giá khoảng cách.
+- Quyết định ngày 27/12: giữ nguyên cách test (reset chỉ dời mốc ngữ cảnh); mẫu chao chỉ áp dụng cho tin đầu tiên của cuộc trò chuyện. Flow nhắc hotline sau 3 phút được giữ nguyên.
+
+| # | Kết quả | Ghi chú |
+|---|---|---|
+| R7 | ĐẠT | "Tôi ở thủ đức, chi nhánh nào gần hơn?": gửi 2 địa chỉ kèm link Google Maps, không nói chi nhánh nào gần hơn |

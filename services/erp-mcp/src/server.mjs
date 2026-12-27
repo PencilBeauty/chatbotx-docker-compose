@@ -188,7 +188,7 @@ function buildServer(chat = {}) {
     "list_branches",
     {
       description:
-        "Bookable branches: branch_id, name, address, hours, phone. Guests shorten names (street only, no accents).",
+        "Bookable branches: branch_id, name, address, hours, phone, map_url (Google Maps). Guests shorten names (street only, no accents).",
       inputSchema: {},
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
