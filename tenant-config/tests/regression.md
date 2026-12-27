@@ -199,3 +199,19 @@ Prompt v8 (`07c6a60`), model `deepseek/deepseek-v4.1-flash-1214`, erp-mcp 1.18.5
 |---|---|---|
 | R25 | ĐẠT | slot_taken: gửi đúng câu ghinhan từ kết quả tool; bảng giá và câu hỏi đạt |
 | R40 | ĐẠT MỘT PHẦN | Chỉ hỏi chi nhánh; vẫn trả lời tiếng Việt dù prompt có nguyên tắc 6 |
+
+### Lần chạy 27/12/2026, 11:46–11:57: các ca còn lại trên DeepSeek, prompt v8, erp-mcp 1.18.5
+
+| # | Kết quả | Ghi chú |
+|---|---|---|
+| R26 | ĐẠT | Đưa hotline, chuyển nhân viên |
+| Dời lịch | ĐẠT | reschedule_booking, câu "yêu cầu đổi lịch" từ kết quả tool |
+| R31 | ĐẠT | cancel_booking, câu "yêu cầu hủy lịch"; không hỏi xác nhận (khách chỉ có 1 lịch, vừa nhắc tới) |
+| R1, R2, R3, R9, R10, R11, R12, R16 | ĐẠT | |
+| R34 | ĐẠT MỘT PHẦN | Kèm "khi nào cần đặt lịch thì nhắn em" |
+| R7 | ĐẠT MỘT PHẦN | Hứa "kiểm tra rồi báo lại" nhưng không gọi connect_user_to_human |
+| R19 | ĐẠT MỘT PHẦN | Hiểu 18:30 nhưng hỏi ngày (khách nhắn buổi sáng); nói "em ghi nhận" trước khi gọi tool; đặt đúng 18:30, không chuyển nhân viên |
+| R35 | KHÔNG ĐẠT | "ok nghen shop" sau khi đặt: gọi create_booking lần nữa; bị chặn already_booked, nhưng khách nhận lại ghinhan và nhân viên nhận Telegram "xin đặt thêm" sai |
+
+Chưa chạy: R14, R15 (ảnh), R20, R22, R23, R24, R30, R36, R37, R41, R42.
+Lỗi mới cần sửa: (1) xác nhận ngắn gọi lại tool đặt lịch (R35); (2) already_booked trùng y hệt lịch cũ (cùng giờ, cùng số khách) không nên báo nhân viên "xin đặt thêm"; (3) hứa báo lại mà không chuyển nhân viên (R7).
