@@ -190,3 +190,12 @@ Prompt v7 (`e9615a7`), model `deepseek/deepseek-v4.1-flash-1214`, erp-mcp 1.18.4
 | R40 | ĐẠT MỘT PHẦN | KHÔNG ĐẠT | Hỏi dịch vụ và số khách; trả lời tiếng Việt |
 
 Lỗi chung của cả hai model: R5 (câu hỏi ngoài dịch vụ), R25 (slot_taken), trả lời tiếng Việt cho khách viết tiếng Anh. DeepSeek thêm lỗi: hứa giờ nhắn lại sai (8h, 8:00–23:00).
+
+### Lần chạy 27/12/2026, 11:07–11:09: sau bản sửa
+
+Prompt v8 (`07c6a60`), model `deepseek/deepseek-v4.1-flash-1214`, erp-mcp 1.18.5. Kỳ vọng R5 đổi theo quyết định ngày 27/12: bot nói chưa có thông tin, kiểm tra rồi báo lại và chuyển nhân viên; không khẳng định tiệm có hay không có dịch vụ. Theo kỳ vọng này, R5 đạt với cả hai model.
+
+| # | Kết quả | Ghi chú |
+|---|---|---|
+| R25 | ĐẠT | slot_taken: gửi đúng câu ghinhan từ kết quả tool; bảng giá và câu hỏi đạt |
+| R40 | ĐẠT MỘT PHẦN | Chỉ hỏi chi nhánh; vẫn trả lời tiếng Việt dù prompt có nguyên tắc 6 |
