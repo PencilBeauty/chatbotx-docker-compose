@@ -69,6 +69,23 @@ const staffAlerts = createStaffAlerts({
   inboxBaseUrl: config.inboxBaseUrl,
 })
 
+// A booking request the salon received (booked, passed to staff, or already in place)
+// gets the ghinhan template as the bot's whole answer, filled with the action.
+const RECEIVED = new Set(["ok", "slot_taken", "already_booked", "unchanged", "already_cancelled"])
+
+function replying(action, handler) {
+  return async (args) => {
+    const payload = await handler(args)
+    if (RECEIVED.has(payload?.status)) {
+      const template = savedReplies.get({ shortcut: "ghinhan" })
+      if (template.status === "ok") {
+        payload.reply = template.text.replace("[đặt/đổi/hủy]", action)
+      }
+    }
+    return payload
+  }
+}
+
 function alerting(kind, chat, handler) {
   return async (args) => {
     const payload = await handler(args)
@@ -223,7 +240,7 @@ function buildServer(chat = {}) {
     "create_booking",
     {
       description:
-        "Books a visit: re-checks the time is free, then creates the booking. Call it once. status: ok = booked (booking, privacy_policy_url); already_booked = this mobile already has a booking at that time (booking), nothing new booked, the request is passed to staff; slot_taken = the request is passed to staff, nothing booked; invalid_contact = fields in invalid rejected (Vietnamese mobiles only); invalid = id or date rejected (reason); rejected = salon system refused, nothing booked (reason). Dates come back with their weekday (English name; say it in the guest's language).",
+        "Books a visit: re-checks the time is free, then creates the booking. Call it once. status: ok = booked (booking, privacy_policy_url); already_booked = this mobile already has a booking at that time (booking), nothing new booked, the request is passed to staff; slot_taken = the request is passed to staff, nothing booked; invalid_contact = fields in invalid rejected (Vietnamese mobiles only); invalid = id or date rejected (reason); rejected = salon system refused, nothing booked (reason). Dates come back with their weekday (English name; say it in the guest's language). When the result has reply, that reply is the whole answer to the guest.",
       inputSchema: {
         service_ids: z
           .array(z.number().int().positive())
@@ -248,8 +265,8 @@ function buildServer(chat = {}) {
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     (args) =>
-      runTool("create_booking", args, alerting("booked", chat, ({ day, ...rest }) =>
-        booking.book({ ...rest, date: resolveDay(day, config.salonTimeZone) })),
+      runTool("create_booking", args, replying("đặt", alerting("booked", chat, ({ day, ...rest }) =>
+        booking.book({ ...rest, date: resolveDay(day, config.salonTimeZone) }))),
         BOOKING_UNAVAILABLE,
       ),
   )
@@ -297,7 +314,7 @@ function buildServer(chat = {}) {
     "cancel_booking",
     {
       description:
-        "Cancels one of the guest's bookings. status: ok = cancelled (booking); already_cancelled; not_found = this mobile has no booking with that code, say nothing about it; not_changeable = already started or done (booking_status); rejected = salon system refused, nothing changed (reason); invalid_contact.",
+        "Cancels one of the guest's bookings. status: ok = cancelled (booking); already_cancelled; not_found = this mobile has no booking with that code, say nothing about it; not_changeable = already started or done (booking_status); rejected = salon system refused, nothing changed (reason); invalid_contact. When the result has reply, that reply is the whole answer to the guest.",
       inputSchema: {
         booking_code: BOOKING_CODE,
         mobile: z.string().min(1).max(20),
@@ -305,14 +322,14 @@ function buildServer(chat = {}) {
       },
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     },
-    (args) => runTool("cancel_booking", args, alerting("cancelled", chat, manage.cancel), CHANGE_UNAVAILABLE),
+    (args) => runTool("cancel_booking", args, replying("hủy", alerting("cancelled", chat, manage.cancel)), CHANGE_UNAVAILABLE),
   )
 
   server.registerTool(
     "reschedule_booking",
     {
       description:
-        "Moves one of the guest's bookings to a new day and time, same service, branch and guests. Re-checks the time is free first. status: ok = moved (booking, previous); slot_taken = the request is passed to staff, nothing changed; unchanged = already at that time; not_found = this mobile has no booking with that code, say nothing about it; not_changeable = already started or done (booking_status); rejected or invalid = nothing changed (reason); invalid_contact. Dates come back with their weekday (English name; say it in the guest's language).",
+        "Moves one of the guest's bookings to a new day and time, same service, branch and guests. Re-checks the time is free first. status: ok = moved (booking, previous); slot_taken = the request is passed to staff, nothing changed; unchanged = already at that time; not_found = this mobile has no booking with that code, say nothing about it; not_changeable = already started or done (booking_status); rejected or invalid = nothing changed (reason); invalid_contact. Dates come back with their weekday (English name; say it in the guest's language). When the result has reply, that reply is the whole answer to the guest.",
       inputSchema: {
         booking_code: BOOKING_CODE,
         mobile: z.string().min(1).max(20),
@@ -328,7 +345,7 @@ function buildServer(chat = {}) {
       runTool(
         "reschedule_booking",
         args,
-        alerting("moved", chat, ({ day, ...rest }) => manage.reschedule({ ...rest, date: resolveDay(day, config.salonTimeZone) })),
+        replying("đổi", alerting("moved", chat, ({ day, ...rest }) => manage.reschedule({ ...rest, date: resolveDay(day, config.salonTimeZone) }))),
         CHANGE_UNAVAILABLE,
       ),
   )
