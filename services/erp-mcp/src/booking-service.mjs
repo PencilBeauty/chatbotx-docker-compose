@@ -11,7 +11,20 @@ import {
 import { log } from "./log.mjs"
 import { weekdayOf } from "./slots.mjs"
 
+const ADDITION_TTL_MS = 24 * 60 * 60 * 1000
+const words = (text) => new Set(String(text ?? "").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean))
+
 export function createBookingService({ erp, desk, consents, bookingSource, privacyPolicyUrl, defaultServiceIds }) {
+  // What was already passed to staff per booking, so a model re-calling the tool on "ok" adds nothing twice.
+  const passed = new Map()
+
+  function passedFor(code) {
+    const time = Date.now()
+    for (const [key, entry] of passed) {
+      if (time - entry.at > ADDITION_TTL_MS) passed.delete(key)
+    }
+    return passed.get(code) ?? { serviceIds: new Set(), words: new Set(), at: time }
+  }
   async function prepare({ service_ids, branch_id, date, time, guests, full_name, mobile, note }) {
     const name = normalizeName(full_name) || "Khách"
     const phone = normalizeMobile(mobile)
@@ -19,6 +32,7 @@ export function createBookingService({ erp, desk, consents, bookingSource, priva
       return {
         status: "invalid_contact",
         invalid: [...(name ? [] : ["full_name"]), ...(phone ? [] : ["mobile"])],
+        detail: "Ask again only for the invalid field, in one short sentence; everything else they gave is kept for the next call.",
       }
     }
     const [services, branches] = await Promise.all([erp.activeServices(), erp.activeBranches()])
@@ -50,10 +64,38 @@ export function createBookingService({ erp, desk, consents, bookingSource, priva
     const existing = await erp.bookingsByMobile(phone)
     const wanted = draftInterval({ start_time, duration_min: service.duration_min })
     const booked = existing.find((booking) => overlapsBooking(booking, wanted))
-    // The same visit asked again (a model re-calling the tool on "ok"): nothing new to do.
     if (booked && booked.start_time.slice(0, 16) === start_time.slice(0, 16)
       && booked.guest_count === guests && booked.branch?.branch_name === branch.name) {
-      return { status: "duplicate" }
+      // The same visit asked again: either nothing new (a model re-calling the tool on "ok"),
+      // or details added to it (a service, a note) that only staff can put on the booking.
+      const before = passedFor(booked.booking_code)
+      const knownIds = new Set([...(booked.booking_items ?? []).map((item) => item.service_id), ...before.serviceIds])
+      const knownWords = new Set([...words(booked.note), ...before.words])
+      const addedServices = service_ids?.length ? chosen.filter((item) => !knownIds.has(item.service_id)) : []
+      // A note counts as new only when it says something not said before (two or more new words), not a rewording.
+      const newWords = [...words(note)].filter((word) => !knownWords.has(word))
+      const addedNote = newWords.length >= 2 ? note.trim() : undefined
+      if (addedServices.length === 0 && !addedNote) {
+        return { status: "duplicate" }
+      }
+      passed.set(booked.booking_code, {
+        serviceIds: new Set([...before.serviceIds, ...addedServices.map((item) => item.service_id)]),
+        words: new Set([...before.words, ...words(note)]),
+        at: Date.now(),
+      })
+      const receipt = bookingReceipt(booked)
+      return {
+        status: "added",
+        request: {
+          ...receipt,
+          full_name: name,
+          mobile: phone,
+          existing_code: booked.booking_code,
+          addition: true,
+          added_service: addedServices.map((item) => item.name).join(", ") || undefined,
+          note: addedNote,
+        },
+      }
     }
     if (booked) {
       return {

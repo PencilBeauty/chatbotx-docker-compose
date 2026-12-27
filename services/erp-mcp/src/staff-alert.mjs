@@ -24,7 +24,9 @@ export function createStaffAlerts({ enabled, botToken, chatId, inboxBaseUrl, fet
 
   function compose(kind, booking, previous, chat, taken) {
     const title = {
-      booked: booking.existing_code
+      booked: booking.addition
+        ? `✏️ <b>Khách bổ sung cho lịch ${escape(booking.existing_code)}</b> (chưa sửa lịch)`
+        : booking.existing_code
         ? `➕ <b>Khách đã có lịch ${escape(booking.existing_code)} giờ này, xin đặt thêm</b> (chưa tạo lịch mới)`
         : taken ? "📅 <b>Khách mới đặt lịch</b> (phần mềm báo giờ này đã kín)" : "📅 <b>Khách mới đặt lịch</b>",
       moved: taken ? "🔁 <b>Khách xin đổi lịch</b> (phần mềm báo giờ mới đã kín)" : "🔁 <b>Khách xin đổi lịch</b>",
@@ -34,6 +36,7 @@ export function createStaffAlerts({ enabled, botToken, chatId, inboxBaseUrl, fet
     lines.push(`📍 ${escape(booking.branch_address || booking.branch)}`)
     lines.push(kind === "moved" && previous ? `🗓️ ${when(previous)} → ${when(booking)}` : `🗓️ ${when(booking)}`)
     if (booking.service) lines.push(`💅 ${escape(booking.service)}`)
+    if (booking.added_service) lines.push(`➕ Thêm: ${escape(booking.added_service)}`)
     if (booking.guests > 1) lines.push(`👥 ${booking.guests} khách`)
     if (booking.mobile) lines.push(`📞 ${escape(booking.mobile)}`)
     if (booking.note) lines.push(`📝 ${escape(booking.note)}`)
@@ -65,13 +68,13 @@ export function createStaffAlerts({ enabled, botToken, chatId, inboxBaseUrl, fet
   }
 
   async function notify(kind, payload, chat) {
-    const taken = kind !== "cancelled" && (payload?.status === "slot_taken" || payload?.status === "already_booked")
+    const taken = kind !== "cancelled" && ["slot_taken", "already_booked", "added"].includes(payload?.status)
     const booking = payload?.status === "ok" ? payload.booking : taken ? payload.request : undefined
     if (!enabled || !booking) {
       return
     }
     const previous = payload.previous ?? booking.previous
-    const key = [kind, booking.booking_code ?? booking.mobile, booking.date, booking.time].join("|")
+    const key = [kind, booking.booking_code ?? booking.mobile, booking.date, booking.time, booking.added_service, booking.note].join("|")
     if (!firstTime(key)) {
       return
     }

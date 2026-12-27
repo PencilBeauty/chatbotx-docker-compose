@@ -6,7 +6,7 @@ import { z } from "zod"
 import { createConsentLedger } from "./consent.mjs"
 import { createErpClient, ErpRejectedError, ErpUnavailableError } from "./erp.mjs"
 import { toRanges, weekdayOf } from "./slots.mjs"
-import { DAY_DESCRIPTION, DAY_PATTERN, resolveDay } from "./days.mjs"
+import { DAY_DESCRIPTION, DAY_PATTERN, nowIn, resolveDay } from "./days.mjs"
 import { createBookingDesk } from "./booking.mjs"
 import { createBookingService } from "./booking-service.mjs"
 import { createManageService } from "./manage-service.mjs"
@@ -71,7 +71,7 @@ const staffAlerts = createStaffAlerts({
 
 // A booking request the salon received (booked, passed to staff, or already in place)
 // gets the ghinhan template as the bot's whole answer, filled with the action.
-const RECEIVED = new Set(["ok", "slot_taken", "already_booked", "unchanged", "already_cancelled"])
+const RECEIVED = new Set(["ok", "slot_taken", "already_booked", "added", "unchanged", "already_cancelled"])
 
 function replying(action, handler) {
   return async (args) => {
@@ -240,7 +240,7 @@ function buildServer(chat = {}) {
     "create_booking",
     {
       description:
-        "Books a visit: re-checks the time is free, then creates the booking. Call it once. status: ok = booked (booking, privacy_policy_url); duplicate = this exact visit is already booked, nothing to do: send no template, just answer their latest message briefly; already_booked = this mobile already has a booking at that time (booking), nothing new booked, the request is passed to staff; slot_taken = the request is passed to staff, nothing booked; invalid_contact = fields in invalid rejected (Vietnamese mobiles only); invalid = id or date rejected (reason); rejected = salon system refused, nothing booked (reason). Dates come back with their weekday (English name; say it in the guest's language). When the result has reply, that reply is the whole answer to the guest.",
+        "Books a visit: re-checks the time is free, then creates the booking. Call it once. status: ok = booked (booking, privacy_policy_url); duplicate = this exact visit was already passed on with nothing new, nothing to do: send no template, just answer their latest message briefly (to an ok or thanks, a warm thanks only: it is still not confirmed, so no see-you); added = this visit is already booked and what they added (services, note) is passed to staff; already_booked = this mobile already has a booking at that time (booking), nothing new booked, the request is passed to staff; slot_taken = the request is passed to staff, nothing booked; invalid_contact = fields in invalid rejected (Vietnamese mobiles only), ask again only for those; invalid = id or date rejected (reason); rejected = salon system refused, nothing booked (reason). Dates come back with their weekday (English name; say it in the guest's language). When the result has reply, that reply is the whole answer to the guest.",
       inputSchema: {
         service_ids: z
           .array(z.number().int().positive())
@@ -249,9 +249,9 @@ function buildServer(chat = {}) {
           .optional()
           .describe("Only the services the guest named (service_id from list_services); each guest gets all of them. Leave out when no service was named: the salon's default is used."),
         branch_id: z.number().int().positive(),
-        day: z.string().regex(DAY_PATTERN).describe(DAY_DESCRIPTION),
+        day: z.string().regex(DAY_PATTERN).optional().describe(`${DAY_DESCRIPTION} Leave out when they gave only a time: today is used while that time is still ahead.`),
         time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).describe("HH:MM start time"),
-        guests: z.number().int().min(1).max(10).default(1),
+        guests: z.number().int().min(1).max(10).default(1).describe("How many people are coming in total, everyone the guest books for (\"10 người\" = 10), whatever services each gets"),
         full_name: z.string().max(100).default("").describe("The guest's name; leave out if unknown"),
         mobile: z.string().min(1).max(20),
         note: z
@@ -259,14 +259,19 @@ function buildServer(chat = {}) {
           .max(300)
           .optional()
           .describe(
-            "For staff: what the guest said in this chat relevant to the visit (nail condition, allergies, preferred staff or design, past issues), brief, in their language. Their words only.",
+            "For staff: what the guest said in this chat relevant to the visit (how a group splits the services, names of who is coming or of staff they want, nail condition, allergies, design, past issues), brief, in their language. Their words only.",
           ),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     (args) =>
-      runTool("create_booking", args, replying("đặt", alerting("booked", chat, ({ day, ...rest }) =>
-        booking.book({ ...rest, date: resolveDay(day, config.salonTimeZone) }))),
+      runTool("create_booking", args, replying("đặt", alerting("booked", chat, ({ day, ...rest }) => {
+        // Only a time given: today, unless that time has already passed today.
+        if (!day && rest.time <= nowIn(config.salonTimeZone).slice(11, 16)) {
+          return { status: "invalid", reason: "That time has already passed today and no day was given: ask which day." }
+        }
+        return booking.book({ ...rest, date: resolveDay(day ?? "today", config.salonTimeZone) })
+      })),
         BOOKING_UNAVAILABLE,
       ),
   )
