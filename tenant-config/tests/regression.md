@@ -425,3 +425,21 @@ Nhận xét:
 3. Lỗi ngẫu nhiên giữa các lần chạy: R15 (không gọi image_reader), R36 (hỏi lại thay vì gửi baohanh), đoán "anh" khi khách chưa xưng (R23, R25).
 4. Câu chào bị thiếu khi tin đầu tiên đã đủ để ghi nhận lịch (R30 lượt đặt, R35 lượt đặt). Nguyên nhân là quy tắc "kết quả có reply là toàn bộ câu trả lời" lấn quy tắc chao. Đây là xung đột trong prompt, không phải lỗi ngẫu nhiên.
 Toàn bộ lịch test của số 0909090909 đã hủy (48 lịch, tất cả CANCELLED).
+
+## Lần chạy 27/12/2026 19:07–19:31 — prompt v12 + erp-mcp 1.18.13
+
+Thay đổi so với lần chạy trước:
+- Prompt v12, câu chào: sau create_booking, reschedule_booking hoặc cancel_booking, câu trả lời từ công cụ là toàn bộ nội dung trả lời, nhưng đứng sau mẫu chao nếu đây là lần trả lời đầu tiên. Trước đây quy tắc "toàn bộ câu trả lời" lấn quy tắc chao.
+- Prompt v12, nguyên tắc 6: trả lời tiếng Việt, trừ khi tin nhắn mới nhất viết trọn bằng ngôn ngữ khác. Câu chào và từ mượn (hi, hello, ok, shop, sorry) không làm tin nhắn thành ngôn ngữ khác. Khi trả lời ngôn ngữ khác thì không dùng từ tiếng Việt nào. Quy tắc xưng hô và tiểu từ trong phần Voice chỉ áp dụng cho tiếng Việt.
+- erp-mcp 1.18.13: `saved_reply`, `create_booking`, `reschedule_booking` và `cancel_booking` có tham số bắt buộc `language` (`vi` hoặc `en`). Server trả mẫu và câu ghinhan đúng ngôn ngữ.
+- saved-replies.json: thêm `text_en` cho chao, datlich, ghinhan, baohanh và hotline. Bản tiếng Anh giữ đúng số dòng và thứ tự dòng như bản tiếng Việt, nên các dòng đã trả lời được xóa theo vị trí.
+
+| Ca | Kết quả | Ghi chú |
+|---|---|---|
+| R1 `Hi shop` | ĐẠT | Chao và datlich tiếng Việt (2 lần) |
+| R38 `Who is the owner` | ĐẠT | Chỉ sửa prompt thì không ổn định: 2 lần trả lời tiếng Việt, 2 lần tiếng Anh lẫn "Dạ, em… ạ". Trên 1.18.13 thì 2/2 lần trả lời tiếng Anh sạch, có chuyển nhân viên |
+| R40 `Book me a session at 2:00 tomorrow` → `Phan Xich Long branch please` | ĐẠT MỘT PHẦN | Chao, datlich và ghinhan đều tiếng Anh; form bỏ Giờ và SĐT nhưng còn dòng Date |
+| Đặt lịch ngay tin đầu (`đặt 11h sáng mai trần quý cáp làm chân`) | ĐẠT | Chao rồi ghinhan (3/3 lần trên v12 và 1.18.13) |
+| R20 (SĐT 12 số, kèm đủ thông tin) | ĐẠT MỘT PHẦN | Chao rồi ghinhan. Bot dùng SĐT có sẵn trong hồ sơ thay vì xin lại số khách vừa đưa. Chỉ xảy ra khi hồ sơ đã có SĐT |
+
+Toàn bộ lịch test của số 0909090909 đã hủy.

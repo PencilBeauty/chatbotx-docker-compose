@@ -74,18 +74,26 @@ const staffAlerts = createStaffAlerts({
 // (a function of the payload when it depends on the status: an addition is a change).
 const RECEIVED = new Set(["ok", "slot_taken", "already_booked", "added", "unchanged", "already_cancelled"])
 
+const ACTION_EN = { "đặt": "booking", "đổi": "change", "hủy": "cancellation" }
+
 function replying(action, handler) {
-  return async (args) => {
+  return async ({ language, ...args }) => {
     const payload = await handler(args)
     if (RECEIVED.has(payload?.status)) {
-      const template = savedReplies.get({ shortcut: "ghinhan" })
+      const template = savedReplies.get({ shortcut: "ghinhan", language })
       if (template.status === "ok") {
-        payload.reply = template.text.replace("[đặt/đổi/hủy]", typeof action === "function" ? action(payload) : action)
+        const verb = typeof action === "function" ? action(payload) : action
+        payload.reply = template.text.replace(/\[[^\]]+\]/, language === "en" ? ACTION_EN[verb] : verb)
       }
     }
     return payload
   }
 }
+
+// The guest's language, named on every call so templates and replies come back in it.
+const LANGUAGE = z
+  .enum(["vi", "en"])
+  .describe("The guest's language: en when their latest message is written wholly in another language than Vietnamese; vi otherwise (a greeting or borrowed word like hi, ok, shop, sorry alone is vi). Templates and reply come back in it.")
 
 function alerting(kind, chat, handler) {
   return async (args) => {
@@ -255,6 +263,7 @@ function buildServer(chat = {}) {
         guests: z.number().int().min(1).max(10).default(1).describe("How many people are coming in total, everyone the guest books for (\"10 người\" = 10), whatever services each gets"),
         full_name: z.string().max(100).default("").describe("The guest's name; leave out if unknown"),
         mobile: z.string().min(1).max(20),
+        language: LANGUAGE,
         note: z
           .string()
           .max(300)
@@ -325,6 +334,7 @@ function buildServer(chat = {}) {
         booking_code: BOOKING_CODE,
         mobile: z.string().min(1).max(20),
         guest_confirmed: z.literal(true).describe("true only if the guest's latest message clearly agrees to cancel this booking"),
+        language: LANGUAGE,
       },
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     },
@@ -344,6 +354,7 @@ function buildServer(chat = {}) {
         guest_confirmed: z
           .literal(true)
           .describe("true only if the guest's latest message clearly agrees to move this booking to this day and time"),
+        language: LANGUAGE,
       },
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     },
@@ -362,6 +373,7 @@ function buildServer(chat = {}) {
       description: "The salon's own message templates. Call with the shortcut whose use fits, then send the text word for word, filling each [..] from the chat. Lines named in answered are already removed from the text. status: ok = text; not_found = the templates that exist (shortcut, use).",
       inputSchema: {
         shortcut: z.string().min(1).max(40),
+        language: LANGUAGE,
         answered: z.array(z.string().min(1).max(40)).max(20)
           .describe("The form lines (\"• Label:\", e.g. Giờ, Chi nhánh, Số điện thoại) the guest already answered in this chat or that are on file, by label as written in the form: a time they gave answers Giờ, a branch Chi nhánh, a service Dịch vụ, a number of people or slots Số khách, a mobile on file Số điện thoại. Those lines are left out of the text. [] when none or the template has no form."),
       },
