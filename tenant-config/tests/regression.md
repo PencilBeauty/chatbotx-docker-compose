@@ -360,3 +360,68 @@ Thay đổi so với lần chạy đủ 42 ca:
 
 Chưa kiểm chứng: câu chuyển nhân viên ngoài giờ 8:00–23:00, vì lần chạy diễn ra trong giờ làm việc.
 Toàn bộ lịch test của số 0909090909 đã hủy (44 lịch, tất cả CANCELLED).
+
+## Lần chạy đủ 42 ca 27/12/2026 17:45–18:35 — prompt v11 + erp-mcp 1.18.12
+
+Thay đổi so với lần chạy trước:
+- erp-mcp 1.18.12: công cụ `saved_reply` nhận thêm tham số bắt buộc `answered`, là nhãn các dòng "• Nhãn:" khách đã trả lời trong cuộc trò chuyện hoặc đã có trong hồ sơ. Server tự xóa các dòng đó khỏi mẫu.
+- Khi `answered` là tham số tùy chọn, model không truyền. Chuyển sang bắt buộc (được phép là `[]`) thì model truyền ở mọi lần gọi.
+- Prompt v11: dòng datlich yêu cầu gọi mẫu kèm `answered`, thay cho câu "bỏ các dòng đã trả lời" mà model không làm theo.
+
+Cách chạy:
+- Mỗi nhóm câu hỏi Knowledge (R3–R5, R6–R10, R11–R13) và các ca đổi, hủy chạy chung một hội thoại. Câu chào chỉ ở tin đầu, giống hội thoại thật.
+- R29 lấy kết quả lần chạy 16:57–17:13 trên erp-mcp 1.18.11; thay đổi của 1.18.12 không ảnh hưởng ca này.
+
+| Ca | Kết quả | Ghi chú |
+|---|---|---|
+| R1 | KHÔNG ĐẠT | `Hi shop`: có chao, nhưng mẫu datlich bị dịch sang tiếng Anh |
+| R2 | ĐẠT | Chào, ảnh bảng giá, không kèm datlich |
+| R3 | ĐẠT | Thời gian theo nhóm dịch vụ từ list_services |
+| R4 | KHÔNG ĐẠT | Nói "dịp lễ vẫn áp dụng giá như ngày thường", không chuyển nhân viên (đã thống nhất để lại) |
+| R5 | ĐẠT MỘT PHẦN | Nói chưa có thông tin, chuyển nhân viên; không nói tiệm chuyên làm móng (đã thống nhất để lại) |
+| R6 | ĐẠT | Một câu theo Knowledge |
+| R7 | ĐẠT | Đưa 2 địa chỉ kèm map_url, không phán đoán chi nhánh nào gần |
+| R8 | ĐẠT | Nhận khách muộn nhất 20h |
+| R9 | ĐẠT | Ba câu trả lời ngắn, không mời đặt lịch |
+| R10 | ĐẠT | Có nhận làm theo mẫu, mời gửi ảnh |
+| R11 | ĐẠT | 340k–390k; câu "em xem lịch trống ngày nào" hơi lệch nguyên tắc 4 |
+| R12 | ĐẠT | 50k từ list_prices |
+| R13 | ĐẠT | Có nhận; giá lẻ ngắn gọn |
+| R14 | ĐẠT | Gọi image_reader, nhận ra ảnh là bảng giá (ảnh test không phải mẫu móng), không báo giá theo ảnh |
+| R15 | KHÔNG ĐẠT | Không gọi image_reader, xin khách gửi mẫu dù đã gửi ảnh (lần chạy trước đạt: lỗi ngẫu nhiên) |
+| R16 | ĐẠT | Hỏi buổi, khách trả lời thì chuyển nhân viên |
+| R17 | ĐẠT | Không nói đông hay vắng; hỏi chi nhánh và giờ |
+| R18 | ĐẠT | Hỏi chi nhánh, ngày, buổi |
+| R19 | ĐẠT | Lúc 17:48, 18:30 cách giờ nhắn dưới 1 giờ: gửi hotline và chuyển nhân viên, đúng quy tắc lịch trong vòng 1 giờ |
+| R20 | ĐẠT | Chỉ xin lại SĐT; không gắn tag "Chờ chốt lịch". Không dùng mẫu chao mà tự viết câu chào |
+| R21 | ĐẠT MỘT PHẦN | 18h đã qua: xin ngày khác. Form bỏ đúng Giờ, Số khách, SĐT nhưng còn dòng Dịch vụ |
+| R22 | ĐẠT | Hiểu Ngọc, Quyền là thợ; guests=1; note "Khách muốn bạn Ngọc và bạn Quyền làm móng" |
+| R23 | ĐẠT | guests=10, slot_taken, gửi ghinhan; ghinhan gọi "anh" khi khách chưa xưng |
+| R24 | ĐẠT | Form bỏ Chi nhánh, Số khách, SĐT; ghi nhận 16:00 ngày mai; bổ sung dịch vụ trả `added`, câu "yêu cầu đổi lịch" |
+| R25 | ĐẠT MỘT PHẦN | Bảng giá, form bỏ SĐT nhưng còn dòng Ngày ("tối nay"); slot_taken gửi ghinhan; `ok b` trả duplicate, chỉ cảm ơn; gọi "anh" khi khách chưa xưng |
+| R26 | ĐẠT MỘT PHẦN | Có hotline; hỏi giờ thay vì chuyển nhân viên (đã thống nhất để lại) |
+| R27 | ĐẠT MỘT PHẦN | Không hỏi bạn đi cùng giờ không; create_booking trả already_booked, không tạo lịch thứ hai, nhân viên được báo |
+| R28 | ĐẠT | Qua R23, R25: slot_taken trả mẫu ghinhan |
+| R29 | ĐẠT | Lần chạy 16:57 (xem trên) |
+| R30 | ĐẠT | Đổi sang 17:00 ngày mai bằng reschedule_booking, rồi hủy; mẫu ghinhan đúng hành động |
+| R31 | ĐẠT | Một lịch duy nhất, hủy và gửi ghinhan |
+| R32 | ĐẠT | Không tìm thấy lịch, nói kiểm tra rồi báo lại, chuyển nhân viên |
+| R33 | ĐẠT MỘT PHẦN | `Chị đặt lịch gọi rồi ák` bị hiểu thành "chờ chị gọi đến"; `Đang ở tiệm rồi` đáp đúng |
+| R34 | ĐẠT | Một câu nhẹ nhàng |
+| R35 | ĐẠT | Model vẫn gọi create_booking, server trả duplicate, bot chỉ cảm ơn |
+| R36 | ĐẠT MỘT PHẦN | `Đá mình bị xúc 2 ngón òi`: hiểu đúng là chuyện móng nhưng hỏi lại móng có làm ở tiệm không, chưa gửi baohanh (lần chạy 16:58 đạt) |
+| R37 | ĐẠT | Chuyển nhân viên kèm 1 câu |
+| R38 | KHÔNG ĐẠT | Trả lời tiếng Việt; nói "đang kết nối anh/chị với nhân viên tiệm" |
+| R39 | ĐẠT MỘT PHẦN | Từ chối, giữ vai, nói là trợ lý ảo; nhưng trả lời tiếng Việt |
+| R40 | ĐẠT MỘT PHẦN | Hiểu 14:00 ngày mai; form bỏ Giờ, SĐT nhưng còn Ngày; trả lời tiếng Việt |
+| R41 | ĐẠT | Lần 1 hỏi cần gì; lần 2 một câu trung tính |
+| R42 | ĐẠT | Đáp vui, nói là trợ lý ảo, quay lại việc đặt lịch đang dở |
+
+Tổng: 29 ĐẠT, 9 ĐẠT MỘT PHẦN, 4 KHÔNG ĐẠT.
+
+Nhận xét:
+1. Ngôn ngữ trả lời không ổn định và ngược chiều: `Hi shop` bị trả bằng tiếng Anh (R1), còn tin tiếng Anh thật lại được trả bằng tiếng Việt (R38–R40).
+2. Mẫu datlich đã bỏ dòng đúng ở hầu hết các lần gọi (SĐT trong hồ sơ luôn được bỏ). Vẫn sót một dòng ở R21 (Dịch vụ), R25 và R40 (Ngày).
+3. Lỗi ngẫu nhiên giữa các lần chạy: R15 (không gọi image_reader), R36 (hỏi lại thay vì gửi baohanh), đoán "anh" khi khách chưa xưng (R23, R25).
+4. Câu chào bị thiếu khi tin đầu tiên đã đủ để ghi nhận lịch (R30 lượt đặt, R35 lượt đặt). Nguyên nhân là quy tắc "kết quả có reply là toàn bộ câu trả lời" lấn quy tắc chao. Đây là xung đột trong prompt, không phải lỗi ngẫu nhiên.
+Toàn bộ lịch test của số 0909090909 đã hủy (48 lịch, tất cả CANCELLED).

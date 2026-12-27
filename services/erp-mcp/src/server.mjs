@@ -359,8 +359,12 @@ function buildServer(chat = {}) {
   server.registerTool(
     "saved_reply",
     {
-      description: "The salon's own message templates. Call with the shortcut whose use fits, then send the text word for word, filling each [..] from the chat and leaving out lines already answered. status: ok = text; not_found = the templates that exist (shortcut, use).",
-      inputSchema: { shortcut: z.string().min(1).max(40) },
+      description: "The salon's own message templates. Call with the shortcut whose use fits, then send the text word for word, filling each [..] from the chat. Lines named in answered are already removed from the text. status: ok = text; not_found = the templates that exist (shortcut, use).",
+      inputSchema: {
+        shortcut: z.string().min(1).max(40),
+        answered: z.array(z.string().min(1).max(40)).max(20)
+          .describe("The form lines (\"• Label:\", e.g. Giờ, Chi nhánh, Số điện thoại) the guest already answered in this chat or that are on file, by label as written in the form: a time they gave answers Giờ, a branch Chi nhánh, a service Dịch vụ, a number of people or slots Số khách, a mobile on file Số điện thoại. Those lines are left out of the text. [] when none or the template has no form."),
+      },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     (args) => runTool("saved_reply", args, savedReplies.get, TEMPLATES_UNAVAILABLE),
