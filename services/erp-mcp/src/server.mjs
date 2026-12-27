@@ -240,7 +240,7 @@ function buildServer(chat = {}) {
     "create_booking",
     {
       description:
-        "Books a visit: re-checks the time is free, then creates the booking. Call it once. status: ok = booked (booking, privacy_policy_url); already_booked = this mobile already has a booking at that time (booking), nothing new booked, the request is passed to staff; slot_taken = the request is passed to staff, nothing booked; invalid_contact = fields in invalid rejected (Vietnamese mobiles only); invalid = id or date rejected (reason); rejected = salon system refused, nothing booked (reason). Dates come back with their weekday (English name; say it in the guest's language). When the result has reply, that reply is the whole answer to the guest.",
+        "Books a visit: re-checks the time is free, then creates the booking. Call it once. status: ok = booked (booking, privacy_policy_url); duplicate = this exact visit is already booked, nothing to do: send no template, just answer their latest message briefly; already_booked = this mobile already has a booking at that time (booking), nothing new booked, the request is passed to staff; slot_taken = the request is passed to staff, nothing booked; invalid_contact = fields in invalid rejected (Vietnamese mobiles only); invalid = id or date rejected (reason); rejected = salon system refused, nothing booked (reason). Dates come back with their weekday (English name; say it in the guest's language). When the result has reply, that reply is the whole answer to the guest.",
       inputSchema: {
         service_ids: z
           .array(z.number().int().positive())

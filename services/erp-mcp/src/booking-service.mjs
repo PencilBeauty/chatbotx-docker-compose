@@ -50,6 +50,11 @@ export function createBookingService({ erp, desk, consents, bookingSource, priva
     const existing = await erp.bookingsByMobile(phone)
     const wanted = draftInterval({ start_time, duration_min: service.duration_min })
     const booked = existing.find((booking) => overlapsBooking(booking, wanted))
+    // The same visit asked again (a model re-calling the tool on "ok"): nothing new to do.
+    if (booked && booked.start_time.slice(0, 16) === start_time.slice(0, 16)
+      && booked.guest_count === guests && booked.branch?.branch_name === branch.name) {
+      return { status: "duplicate" }
+    }
     if (booked) {
       return {
         status: "already_booked",
