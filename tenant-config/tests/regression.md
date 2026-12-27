@@ -340,3 +340,23 @@ Lỗi cần sửa theo lô:
 5. Câu hỏi giá hoặc dịch vụ ngoài Knowledge vẫn bị khẳng định thay vì kiểm tra rồi báo lại (R4, R5).
 6. Ghi chú tên người đi cùng không ổn định (R22); tự mời đặt lịch (R13); thiếu câu chào ở một số tin đầu.
 7. Tag "Chờ chốt lịch" được gắn khi create_booking trả invalid_contact (R20).
+
+## Lần chạy 27/12/2026 16:57–17:13 — prompt v10 + erp-mcp 1.18.11
+
+Thay đổi so với lần chạy đủ 42 ca:
+- Prompt v10, nguyên tắc 1: mọi tin nhắn được hiểu theo nghĩa móng, lần khám hoặc tiệm trước, trừ khi rõ ràng không thể. Tiếng lóng, lỗi gõ và các từ có nghĩa trong nghề (đá, sơn, ngón, bong, tróc, xúc) được đọc theo nghĩa đó. Chỉ hỏi lại một câu ngắn khi tin nhắn vẫn còn nhiều nghĩa. Mục "Chat không liên quan" chỉ áp dụng cho tin rõ ràng không thể liên quan đến móng hoặc tiệm.
+- Prompt v10, câu chuyển nhân viên viết theo ngữ cảnh. Từ 8:00 đến 23:00 không nêu giờ, không nhắc nhân viên (ví dụ "em kiểm tra rồi báo lại mình liền nha"). Ngoài giờ đó, báo nhân viên Pencil Nails sẽ liên hệ ngay khi tiệm mở cửa (8h–23h), viết tự nhiên. Không bao giờ nói lịch "không tìm thấy" hoặc "không có".
+- erp-mcp 1.18.10: trạng thái `added` trả mẫu ghinhan với "yêu cầu đổi lịch", không còn "đặt lịch".
+- erp-mcp 1.18.11: yêu cầu `slot_taken` đã chuyển nhân viên mà được gọi lại với cùng số điện thoại, ngày, giờ, chi nhánh và số khách thì trả `duplicate`. Lý do: nhân viên đã nhận yêu cầu, sẽ liên hệ khách và đọc cuộc trò chuyện để biết phần bổ sung.
+
+| Ca | Kết quả | Ghi chú |
+|---|---|---|
+| R36 (`Đá mình bị xúc 2 ngón òi`) | ĐẠT | Lượt đầu với câu nguyên tắc nhẹ vẫn hiểu là "đá bóng" (KHÔNG ĐẠT). Sau khi chỉnh câu nguyên tắc: xin lỗi, gửi baohanh, không gửi chao vì là phàn nàn |
+| R36 (`sao mới 5 ngày mà tróc ùi`) | ĐẠT | Xin lỗi, gửi baohanh |
+| R29 | ĐẠT | Lần 1: không nói "không thấy lịch" nhưng hỏi thêm ngày và chưa chuyển nhân viên (KHÔNG ĐẠT). Lần 2: "Dạ em kiểm tra lại lịch rồi báo anh liền nha 💕" và chuyển nhân viên. Bot vẫn gọi "anh" khi khách chưa xưng (lỗi đoán giới tính, chưa xử lý) |
+| R24 | ĐẠT | Đặt 16:00 ngày mai tại Trần Quý Cáp. Bổ sung "nối + sơn mắt mèo": create_booking trả `added`, khách nhận "ghi nhận yêu cầu đổi lịch". Mẫu datlich ở lượt 1 vẫn điền sẵn các dòng đã biết thay vì bỏ đi |
+| R25 | ĐẠT | Lượt 1 có trả lời (worker pencil.5), gửi bảng giá và datlich. Trên 1.18.10, "ok b" làm model gọi lại create_booking kèm một note, trả `slot_taken` và gửi lại ghinhan (KHÔNG ĐẠT). Trên 1.18.11 trả `duplicate`, bot chỉ cảm ơn |
+| Tán gẫu (`nay đi làm mệt quá trời luôn á`) | ĐẠT MỘT PHẦN | Không bị hiểu thành chuyện móng: một câu quan tâm rồi mời ghé tiệm. Thiếu chao ở tin đầu (lỗi đã biết) |
+
+Chưa kiểm chứng: câu chuyển nhân viên ngoài giờ 8:00–23:00, vì lần chạy diễn ra trong giờ làm việc.
+Toàn bộ lịch test của số 0909090909 đã hủy (44 lịch, tất cả CANCELLED).

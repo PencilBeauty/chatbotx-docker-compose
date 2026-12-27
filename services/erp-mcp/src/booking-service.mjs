@@ -25,6 +25,23 @@ export function createBookingService({ erp, desk, consents, bookingSource, priva
     }
     return passed.get(code) ?? { serviceIds: new Set(), words: new Set(), at: time }
   }
+
+  // What in this call staff were not told yet for the visit under key; remembers it as told.
+  function newsFor(key, knownServiceIds, knownNote, { service_ids, chosen, note }) {
+    const before = passedFor(key)
+    const knownIds = new Set([...knownServiceIds, ...before.serviceIds])
+    const knownWords = new Set([...words(knownNote), ...before.words])
+    const services = service_ids?.length ? chosen.filter((item) => !knownIds.has(item.service_id)) : []
+    // A note counts as new only when it says something not said before (two or more new words), not a rewording.
+    const newWords = [...words(note)].filter((word) => !knownWords.has(word))
+    const addedNote = newWords.length >= 2 ? note.trim() : undefined
+    passed.set(key, {
+      serviceIds: new Set([...before.serviceIds, ...services.map((item) => item.service_id)]),
+      words: new Set([...before.words, ...words(note)]),
+      at: Date.now(),
+    })
+    return { services, note: addedNote }
+  }
   async function prepare({ service_ids, branch_id, date, time, guests, full_name, mobile, note }) {
     const name = normalizeName(full_name) || "Khách"
     const phone = normalizeMobile(mobile)
@@ -68,21 +85,12 @@ export function createBookingService({ erp, desk, consents, bookingSource, priva
       && booked.guest_count === guests && booked.branch?.branch_name === branch.name) {
       // The same visit asked again: either nothing new (a model re-calling the tool on "ok"),
       // or details added to it (a service, a note) that only staff can put on the booking.
-      const before = passedFor(booked.booking_code)
-      const knownIds = new Set([...(booked.booking_items ?? []).map((item) => item.service_id), ...before.serviceIds])
-      const knownWords = new Set([...words(booked.note), ...before.words])
-      const addedServices = service_ids?.length ? chosen.filter((item) => !knownIds.has(item.service_id)) : []
-      // A note counts as new only when it says something not said before (two or more new words), not a rewording.
-      const newWords = [...words(note)].filter((word) => !knownWords.has(word))
-      const addedNote = newWords.length >= 2 ? note.trim() : undefined
+      const news = newsFor(booked.booking_code, (booked.booking_items ?? []).map((item) => item.service_id), booked.note, { service_ids, chosen, note })
+      const addedServices = news.services
+      const addedNote = news.note
       if (addedServices.length === 0 && !addedNote) {
         return { status: "duplicate" }
       }
-      passed.set(booked.booking_code, {
-        serviceIds: new Set([...before.serviceIds, ...addedServices.map((item) => item.service_id)]),
-        words: new Set([...before.words, ...words(note)]),
-        at: Date.now(),
-      })
       const receipt = bookingReceipt(booked)
       return {
         status: "added",
@@ -105,6 +113,13 @@ export function createBookingService({ erp, desk, consents, bookingSource, priva
       }
     }
     if (!slots.some((slot) => slot.slice(11, 16) === time)) {
+      // The same request already passed to staff: they contact the guest and read the chat for
+      // anything added since, so a repeat call (a model re-calling the tool on "ok") passes nothing again.
+      const key = [phone, date, time, branch_id, guests].join("|")
+      if (passed.has(key) && Date.now() - passed.get(key).at <= ADDITION_TTL_MS) {
+        return { status: "duplicate" }
+      }
+      passed.set(key, { serviceIds: new Set(), words: new Set(), at: Date.now() })
       return {
         status: "slot_taken",
         date,

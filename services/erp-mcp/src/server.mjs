@@ -70,7 +70,8 @@ const staffAlerts = createStaffAlerts({
 })
 
 // A booking request the salon received (booked, passed to staff, or already in place)
-// gets the ghinhan template as the bot's whole answer, filled with the action.
+// gets the ghinhan template as the bot's whole answer, filled with the action
+// (a function of the payload when it depends on the status: an addition is a change).
 const RECEIVED = new Set(["ok", "slot_taken", "already_booked", "added", "unchanged", "already_cancelled"])
 
 function replying(action, handler) {
@@ -79,7 +80,7 @@ function replying(action, handler) {
     if (RECEIVED.has(payload?.status)) {
       const template = savedReplies.get({ shortcut: "ghinhan" })
       if (template.status === "ok") {
-        payload.reply = template.text.replace("[đặt/đổi/hủy]", action)
+        payload.reply = template.text.replace("[đặt/đổi/hủy]", typeof action === "function" ? action(payload) : action)
       }
     }
     return payload
@@ -265,7 +266,7 @@ function buildServer(chat = {}) {
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     (args) =>
-      runTool("create_booking", args, replying("đặt", alerting("booked", chat, ({ day, ...rest }) => {
+      runTool("create_booking", args, replying(({ status }) => (status === "added" ? "đổi" : "đặt"), alerting("booked", chat, ({ day, ...rest }) => {
         // Only a time given: today, unless that time has already passed today.
         if (!day && rest.time <= nowIn(config.salonTimeZone).slice(11, 16)) {
           return { status: "invalid", reason: "That time has already passed today and no day was given: ask which day." }
