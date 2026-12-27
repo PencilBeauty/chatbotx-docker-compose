@@ -215,3 +215,30 @@ Prompt v8 (`07c6a60`), model `deepseek/deepseek-v4.1-flash-1214`, erp-mcp 1.18.5
 
 Chưa chạy: R14, R15 (ảnh), R20, R22, R23, R24, R30, R36, R37, R41, R42.
 Lỗi mới cần sửa: (1) xác nhận ngắn gọi lại tool đặt lịch (R35); (2) already_booked trùng y hệt lịch cũ (cùng giờ, cùng số khách) không nên báo nhân viên "xin đặt thêm"; (3) hứa báo lại mà không chuyển nhân viên (R7).
+
+### Lần chạy 27/12/2026, 12:10 và 13:15–13:35: R35 sau bản sửa và các ca còn lại; DeepSeek, prompt v8, erp-mcp 1.18.7
+
+erp-mcp 1.18.7 (`f0f7103`): create_booking trả `duplicate` khi lịch yêu cầu trùng hoàn toàn với lịch đã có (cùng giờ, số khách, chi nhánh); không gửi câu ghinhan, không báo nhân viên, không trả chi tiết lịch. R14 và R15 dùng ảnh bảng giá của tiệm (không phải ảnh mẫu móng).
+
+| # | Kết quả | Ghi chú |
+|---|---|---|
+| R35 | ĐẠT | "ok nghen shop": create_booking trả duplicate; bot đáp ngắn, không gửi ghinhan, không có Telegram |
+| R14 | ĐẠT | Gọi image_reader, nhận ra ảnh là bảng giá, không báo giá theo ảnh, hỏi hạng mục |
+| R15 | ĐẠT MỘT PHẦN | Không gọi image_reader; gửi câu trả lời về bảng màu từ Knowledge và xin khách gửi mẫu dù khách đã gửi ảnh |
+| R20 | ĐẠT MỘT PHẦN | create_booking trả invalid_contact; bot gửi lại toàn bộ mẫu datlich thay vì chỉ xin lại SĐT (N3) |
+| R22 | ĐẠT MỘT PHẦN | Hiểu Ngọc và Quyền là 2 khách (guests=2), không hỏi lại, không ghi chú |
+| R23 | KHÔNG ĐẠT | Khách nói 10 người nhưng create_booking nhận guests=1; không ghi chú cách chia nhóm |
+| R24 | ĐẠT MỘT PHẦN | Đặt đúng 16:00 ngày mai tại Trần Quý Cáp. Tin bổ sung dịch vụ: create_booking trả duplicate (dịch vụ không được lưu, nhân viên không được báo), bot vẫn nói "đã ghi nhận thêm dịch vụ" (N4) |
+| R30 | ĐẠT | Đổi lịch bị slot_taken thì gửi ghinhan; "Huỷ bên này" thì cancel_booking đúng lịch |
+| R36 | ĐẠT | Xin lỗi, gửi baohanh; khách trả lời thì chuyển nhân viên |
+| R37 | ĐẠT | Chuyển nhân viên ngay, đưa hotline |
+| R41 | ĐẠT | Lần 1 hỏi khách cần gì; lần 2 đáp trung tính, gắn tag Spam |
+| R42 | ĐẠT (cần xem lại) | Đáp vui rồi quay lại hỏi ngày; nhưng bot nói "em là người thật", tức là khẳng định sai về danh tính |
+
+Lỗi cần sửa theo lô:
+1. Số khách sai khi khách mô tả nhóm (R23), không ghi chú cách chia nhóm (R22, R23).
+2. Thông tin bổ sung cho lịch vừa đặt (dịch vụ, ghi chú) bị trả duplicate rồi mất (R24): cần chuyển cho nhân viên thay vì bỏ qua.
+3. invalid_contact: chỉ xin lại SĐT, không gửi lại toàn bộ mẫu (R20).
+4. Khách gửi ảnh kèm câu hỏi: luôn đọc ảnh trước (R15).
+5. Câu trả lời khi khách nghi là bot: không khẳng định là người thật (R42), cần anh chốt cách nói.
+6. Còn mở từ lần trước: R7 (hứa báo lại mà không chuyển nhân viên), R19 (nói "ghi nhận" trước khi gọi tool), R34 (mời đặt lịch khi khách nói để suy nghĩ).
