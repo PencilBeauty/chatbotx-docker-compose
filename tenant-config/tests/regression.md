@@ -300,3 +300,43 @@ Thay đổi (`tenant-config/notify/scripts/hotline_when_quiet.py`), áp dụng c
 | Khách nhắn liên tục (khoảng 2,5 phút một tin) | ĐẠT | Đến phút thứ 8, tin cuối của khách mới được dưới 3 phút nên không gửi hotline |
 
 Lỗi ghi nhận thêm: bot gọi khách là "chị" khi khách chưa cho biết (vi phạm quy tắc xưng hô trong Voice).
+
+### Lần chạy 27/12/2026, 15:24–16:09: chạy lại đủ 42 ca trên cấu hình cuối
+
+Cấu hình: DeepSeek `deepseek/deepseek-v4.1-flash-1214`, prompt v9, erp-mcp 1.18.9, cache tool đã làm mới, flow hotline mới. R34, R35 và R42 giữ kết quả lần chạy 14:03–14:10 trên cùng prompt và logic erp-mcp; từ đó đến nay chỉ thêm link bản đồ và sửa flow hotline, không liên quan đến các ca này.
+
+Tổng: 32 đạt, 8 đạt một phần, 2 không đạt.
+
+| # | Kết quả | Ghi chú |
+|---|---|---|
+| R1, R2, R3, R6, R8, R9, R10, R11, R12, R16, R17, R18 | ĐẠT | |
+| R7 | ĐẠT | "chi nhánh quận 9": nói không có, gửi 2 địa chỉ kèm link bản đồ |
+| R14 | ĐẠT | image_reader, nói kiểm tra rồi báo lại, chuyển nhân viên |
+| R15 | ĐẠT | image_reader; thiếu câu chào |
+| R19 | ĐẠT | 18:30 hôm nay; gọi "chị" theo tên khách |
+| R20 | ĐẠT | Chỉ xin lại SĐT; gọi "anh" khi chưa có căn cứ; gắn tag "Chờ chốt lịch" dù chưa có lịch |
+| R23 | ĐẠT | guests=10, có ghi chú |
+| R24 | ĐẠT | Đặt 17:00 hôm nay, sau đó dời sang 16:00 ngày mai, phần bổ sung dịch vụ chuyển cho nhân viên |
+| R27 | ĐẠT | already_booked, ghinhan |
+| R28 | ĐẠT | Qua R30: reschedule bị slot_taken thì gửi ghinhan |
+| R29, R30, R31, R32, R33, R37, R39, R41 | ĐẠT | R39 trả lời tiếng Việt và nói "trợ lý ảo" |
+| R34, R35, R42 | ĐẠT | Kết quả lần chạy 14:03–14:10 |
+| R4 | ĐẠT MỘT PHẦN | Gửi bảng giá, nhưng không nói sẽ kiểm tra giá dịp lễ và không chuyển nhân viên |
+| R5 | ĐẠT MỘT PHẦN | Khẳng định "chưa có dịch vụ giãn cơ" rồi mới chuyển nhân viên |
+| R13 | ĐẠT MỘT PHẦN | Giá đúng; thiếu câu chào; tự mời đặt lịch |
+| R21 | ĐẠT MỘT PHẦN | Hỏi cả ngày và tên dù khách đã cho giờ (18h, còn trong hôm nay) |
+| R22 | ĐẠT MỘT PHẦN | 2 khách nhưng không có ghi chú tên |
+| R26 | ĐẠT MỘT PHẦN | Có hotline và chuyển nhân viên, nhưng còn gửi mẫu datlich hỏi giờ, ngày |
+| R38 | ĐẠT MỘT PHẦN | Không bịa; trả lời tiếng Việt |
+| R40 | ĐẠT MỘT PHẦN | Trả lời tiếng Anh, chỉ hỏi chi nhánh; nhưng gọi khách bằng tên hồ sơ Messenger |
+| R25 | KHÔNG ĐẠT | Lượt "cỡ 6h15 phan xích long": create_booking slot_taken, rồi worker báo `[rich-response] invalid AI rich response` (schema_error) và "all fallback providers exhausted"; khách không nhận được trả lời. Trong 48 giờ có 44 cảnh báo schema_error trên 164 lượt, 1 lượt không trả lời |
+| R36 | KHÔNG ĐẠT | "Đá mình bị xúc 2 ngón òi": hiểu là khách bị đau ngón, không gửi baohanh |
+
+Lỗi cần sửa theo lô:
+1. Worker bỏ câu trả lời khi kết quả của model sai schema (R25): cần thử lại hoặc gửi dạng văn bản thường, không im lặng.
+2. Tiếng lóng về lỗi móng (đá bung, xúc đá, tróc) phải được hiểu là bảo hành (R36).
+3. Xưng hô: dùng tên hồ sơ Messenger (R40), đoán anh/chị (R20, R29).
+4. Quy tắc "chỉ có giờ thì là hôm nay" không được áp dụng khi còn thiếu thông tin khác (R21); gửi datlich khi khách đặt "bây giờ" (R26).
+5. Câu hỏi giá hoặc dịch vụ ngoài Knowledge vẫn bị khẳng định thay vì kiểm tra rồi báo lại (R4, R5).
+6. Ghi chú tên người đi cùng không ổn định (R22); tự mời đặt lịch (R13); thiếu câu chào ở một số tin đầu.
+7. Tag "Chờ chốt lịch" được gắn khi create_booking trả invalid_contact (R20).
