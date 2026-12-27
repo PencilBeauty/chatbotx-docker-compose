@@ -287,3 +287,16 @@ Còn mở:
 | # | Kết quả | Ghi chú |
 |---|---|---|
 | R7 | ĐẠT | "Tôi ở thủ đức, chi nhánh nào gần hơn?": gửi 2 địa chỉ kèm link Google Maps, không nói chi nhánh nào gần hơn |
+
+### Lần chạy 27/12/2026, 14:55–15:15: tin hotline của flow nhắc nhở
+
+Thay đổi (`tenant-config/notify/scripts/hotline_when_quiet.py`), áp dụng cho 3 flow "Khách cần nhân viên", "Khách mới đặt lịch" và "Khách xin đổi hoặc hủy lịch":
+- Tin hotline chỉ gửi khi cả hai điều kiện đều đúng: nhân viên chưa trả lời, và tin cuối của khách đã cũ hơn 3 phút (`lastInteractionMinutesAgo > 3`).
+- Đổi câu chữ: "Dạ tiệm phản hồi mình hơi lâu, em xin lỗi ạ. Anh/chị cần gấp thì gọi hotline 0907 06 99 00 để tiệm hỗ trợ nhanh nhất nha 💕".
+
+| Tình huống | Kết quả | Ghi chú |
+|---|---|---|
+| Khách im sau khi đặt lịch | ĐẠT | Đúng 8 phút sau, gửi 1 tin hotline với câu mới |
+| Khách nhắn liên tục (khoảng 2,5 phút một tin) | ĐẠT | Đến phút thứ 8, tin cuối của khách mới được dưới 3 phút nên không gửi hotline |
+
+Lỗi ghi nhận thêm: bot gọi khách là "chị" khi khách chưa cho biết (vi phạm quy tắc xưng hô trong Voice).
