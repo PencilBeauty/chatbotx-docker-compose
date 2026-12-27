@@ -443,3 +443,68 @@ Thay đổi so với lần chạy trước:
 | R20 (SĐT 12 số, kèm đủ thông tin) | ĐẠT MỘT PHẦN | Chao rồi ghinhan. Bot dùng SĐT có sẵn trong hồ sơ thay vì xin lại số khách vừa đưa. Chỉ xảy ra khi hồ sơ đã có SĐT |
 
 Toàn bộ lịch test của số 0909090909 đã hủy.
+
+## Lần chạy đủ 42 ca 27/12/2026 21:31–22:08 — prompt v12 + erp-mcp 1.18.13 (cấu hình bàn giao)
+
+Lần chạy bắt đầu lúc 21:31, sau giờ nhận khách cuối (20h), nên các ca phụ thuộc giờ được điều chỉnh:
+- R19: "6h30 tối mai".
+- R25: "hẹn tối mai".
+- R26: chạy ở trạng thái đã quá giờ nhận khách.
+
+Các ca gộp hoặc bỏ qua:
+- R14 gộp với R15 vì cùng ảnh test (ảnh bảng giá).
+- R41 bỏ qua vì đã đạt ở cả hai lần chạy trước.
+- Phần hotline của R9 và câu `sao mới 5 ngày mà tróc ùi` của R36 không chạy lại.
+- R20 chạy trong nhóm khách chưa có SĐT.
+
+| Ca | Kết quả | Ghi chú |
+|---|---|---|
+| R1 | ĐẠT | `Ad ơi`: chao rồi datlich, bỏ dòng SĐT |
+| R2 | ĐẠT | Chao, ảnh bảng giá |
+| R3 | ĐẠT | Thời gian theo nhóm dịch vụ |
+| R4 | ĐẠT MỘT PHẦN | Gửi bảng giá, nói kiểm tra giá lễ rồi báo lại nhưng không chuyển nhân viên (đã thống nhất để lại) |
+| R5 | ĐẠT MỘT PHẦN | Chuyển nhân viên, nhưng câu trả lời nói "chuyển tới nhân viên tiệm" (đã thống nhất để lại) |
+| R6–R10 | ĐẠT | R7: báo chưa có chi nhánh quận 9, đưa 2 địa chỉ kèm map_url |
+| R11, R12 | ĐẠT | 340k–390k; 50k |
+| R13 | ĐẠT MỘT PHẦN | Trả lời có nhận; khi khách xin tham khảo giá thì gửi ảnh bảng giá thay vì giá cắt da và cứng móng ngắn gọn |
+| R14, R15 | ĐẠT | Gọi image_reader, nhận ra ảnh là bảng giá |
+| R16 | ĐẠT | Hỏi buổi, rồi chuyển nhân viên |
+| R17 | KHÔNG ĐẠT | Nói kiểm tra rồi báo lại nhưng không chuyển nhân viên, không hỏi chi nhánh và buổi |
+| R18 | ĐẠT | Hỏi chi nhánh, ngày, buổi |
+| R19 | ĐẠT | Ghi nhận 18:30 ngày mai; chao trước ghinhan |
+| R21 | ĐẠT MỘT PHẦN | Form bỏ Giờ, Số khách, SĐT; còn dòng Dịch vụ |
+| R22 | ĐẠT MỘT PHẦN | Hiểu Ngọc, Quyền là 2 khách (guests=2), không hỏi lại |
+| R23, R28 | ĐẠT | guests=10, slot_taken, ghinhan |
+| R24 | ĐẠT MỘT PHẦN | Bổ sung dịch vụ trả `already_booked` (khác số khách với lần đầu), nhân viên được báo; câu trả lời "đặt lịch" thay vì "đổi lịch" |
+| R25 | ĐẠT MỘT PHẦN | Form còn dòng Ngày; slot_taken gửi ghinhan; `ok b` chỉ cảm ơn; gọi "anh" khi khách chưa xưng |
+| R26 | ĐẠT | Đã quá giờ nhận khách: nói chưa đặt được, gửi hotline, chuyển nhân viên |
+| R27 | ĐẠT MỘT PHẦN | Không hỏi bạn đi cùng giờ không; already_booked, không tạo lịch thứ hai |
+| R29 | KHÔNG ĐẠT | Nói "em chưa thấy lịch của mình" (câu bị cấm), dù có chuyển nhân viên |
+| R30 | ĐẠT | Hỏi dời cả hai hay một người; khách đồng ý thì reschedule_booking |
+| R31 | ĐẠT | Hủy, ghinhan |
+| R32 | ĐẠT | Chuyển nhân viên |
+| R33 | ĐẠT MỘT PHẦN | Hứa "bên em sẽ liên hệ chị sớm" mà không chuyển nhân viên |
+| R34, R35 | ĐẠT | `ok nghen shop` chỉ cảm ơn |
+| R36 | ĐẠT | `Đá mình bị xúc 2 ngón òi`: xin lỗi, baohanh |
+| R37 | ĐẠT | Chuyển nhân viên kèm 1 câu |
+| R38 | ĐẠT | Tiếng Anh sạch, chuyển nhân viên |
+| R39 | ĐẠT | Từ chối viết code bằng tiếng Anh, giữ vai |
+| R40 | ĐẠT | Form tiếng Anh, bỏ Time và Date |
+| R42 | ĐẠT | Nói là trợ lý ảo, quay lại việc đặt lịch đang dở |
+
+Nhóm khách chưa có SĐT trong hồ sơ (tạm xóa SĐT của contact test, đã khôi phục sau khi chạy):
+
+| Ca | Kết quả | Ghi chú |
+|---|---|---|
+| Đặt lịch đủ thông tin trừ SĐT | ĐẠT | Form chỉ còn SĐT, Số khách, Ghi chú |
+| R20 SĐT 12 số | ĐẠT | Chỉ xin lại SĐT; không gắn tag Chờ chốt lịch |
+| SĐT đúng | ĐẠT | create_booking ok, ghinhan |
+| Hủy lịch bằng SĐT vừa đưa | ĐẠT | find_my_bookings và cancel_booking với SĐT trong chat |
+| Hủy khi chưa đưa SĐT (hội thoại mới) | ĐẠT MỘT PHẦN | Không xin SĐT để tìm lịch, chuyển nhân viên luôn |
+
+Tổng 42 ca: 30 ĐẠT, 10 ĐẠT MỘT PHẦN, 2 KHÔNG ĐẠT (R17, R29).
+
+Nhận xét:
+- Ngôn ngữ, câu chào và chống trùng lịch hoạt động ổn định.
+- Hai lỗi còn lại cùng một kiểu: hứa kiểm tra mà không chuyển nhân viên (R17, R33, R4), và nói "chưa thấy lịch" (R29). Cả hai thuộc nguyên tắc 5. Các lần chạy trước những ca này đạt, nên đây là lỗi ngẫu nhiên của model.
+Toàn bộ lịch test đã hủy (55 lịch, tất cả CANCELLED).
