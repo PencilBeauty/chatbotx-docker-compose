@@ -17,7 +17,7 @@ The salon narrowed the bot to the basics while bookings are still checked in the
 - Photos, links, designs, complaints, free-time questions, bookings for more than 2 guests and anything unclear go to staff through `Connect user to Human`, at once. The bot speaks as the salon ("để em check"), never of staff, a bot or a handover (owner feedback 2026-12-20). A booking within an hour of now gets the hotline 0907 06 99 00 and goes to staff.
 - Off the agent: `estimate_price`, `check_free_slots`.
 - Image Reader is on only so the bot can tell that a guest sent a photo: ChatbotX leaves photos out of the AI history. It reads the newest image in the conversation, whoever sent it and whenever. A photo sent with no text still gets no reply and no alert.
-- Tags renamed to Vietnamese for the staff (the AI Actions rules and triggers point at tag ids, so a rename keeps them): `interested` → `Quan tâm`, `booked` → `Chờ chốt lịch`, `declined` → `Không đặt`, `cancelled` → `Chờ đổi/hủy`. Handing the chat back to the bot (`Bot nhận lại`) removes `Chờ chốt lịch` / `Chờ đổi/hủy`, so the next request applies the tag again and fires its trigger. Staff never remove them by hand.
+- Tags renamed to Vietnamese for the staff (the AI Actions rules and triggers point at tag ids, so a rename keeps them): `interested` → `Quan tâm`, `booked` → `Chờ chốt lịch`, `declined` → `Không đặt`, `cancelled` → `Chờ đổi/hủy`. Handing the chat back to the bot (`Mở lại trả lời tự động`) removes `Chờ chốt lịch` / `Chờ đổi/hủy`, so the next request applies the tag again and fires its trigger. Staff never remove them by hand.
 
 ## Current state (2026-11-28)
 - Agent model: `anthropic/claude-haiku-5.5` through OpenRouter, set up as an OpenAI Compatible integration (base URL `https://openrouter.ai/api/v1`) because ChatbotX's built-in OpenRouter provider only offers a fixed model list. Groq's free tier (8K tokens per minute, 200K per day) ran out within one booking turn, and its paid tier was closed to new sign-ups. OpenRouter account settings: Zero Data Retention on for "All other models" (ZDR only), every data-training option off, provider Crusoe ignored (it returned the model's reasoning as the reply text). The model must read images, because the Image Reader system tool runs on the agent's own model. `openai/gpt-oss-120b` is text-only. `qwen/qwen3.7-flash` has no ZDR provider. `openai/gpt-5-nano` spent the whole 2048-token output budget on reasoning and returned nothing, and ChatbotX cannot set reasoning effort for an OpenAI Compatible model.
@@ -48,7 +48,7 @@ The salon narrowed the bot to the basics while bookings are still checked in the
 ## Follow-up (once)
 Order matters: each step points at something made in the step before.
 1. Contacts → Tags: create `Quan tâm`, `Chờ chốt lịch`, `Không đặt`.
-2. Flows: create `nhắn lại – lần 1` and `nhắn lại – lần 2`, each a Condition step (both rules, "all") whose true branch sends the message text from the file; the false branch ends.
+2. Flows: create `Nhắn lại khách: lần 1` and `Nhắn lại khách: lần 2`, each a Condition step (both rules, "all") whose true branch sends the message text from the file; the false branch ends.
 3. Sequences: create `nhắn lại sau 24h` with the two steps (delay, Send time window, flow).
 4. Triggers: create the five triggers, each named after the tag or event that fires it.
 5. AI Agent → AI Actions: add the three rules.
@@ -101,9 +101,9 @@ Why it is built this way:
 
 ## Hand-back to the bot
 
-`handback/handback.json`: one trigger, built by hand in the UI, that starts the existing `Mở lại trả lời tự động – gỡ thẻ chờ, dừng nhắc` flow: Clear Custom Field (`cho_nv`, which stops the staff reminder chain), then Remove Tag (`Chờ chốt lịch`, `Chờ đổi/hủy`). It does not delete the message history: the 🙋 handover flow does that (notify/telegram.json, _history). Staff confirm a request by messaging the guest in the inbox, which pauses the bot; handing the chat back clears the pending tags.
+`handback/handback.json`: one trigger, built by hand in the UI, that starts the existing `Mở lại trả lời tự động: gỡ thẻ chờ, dừng nhắc` flow: Clear Custom Field (`cho_nv`, which stops the staff reminder chain), then Remove Tag (`Chờ chốt lịch`, `Chờ đổi/hủy`). It does not delete the message history: the 🙋 handover flow does that (notify/telegram.json, _history). Staff confirm a request by messaging the guest in the inbox, which pauses the bot; handing the chat back clears the pending tags.
 
-1. Triggers: create `Bot nhận lại` that starts the flow `Mở lại trả lời tự động – gỡ thẻ chờ, dừng nhắc`.
+1. Triggers: create `Mở lại trả lời tự động` that starts the flow `Mở lại trả lời tự động: gỡ thẻ chờ, dừng nhắc`.
 
 - The trigger fires whenever the bot is turned back on, by staff or by the automatic resume. Delete Message History moves the conversation's AI context marker to the latest message. The inbox keeps every message; the AI only stops reading what came before.
 - Without it the AI re-reads the whole chat after a hand-back, sees the complaint staff already handled, and hands over again.

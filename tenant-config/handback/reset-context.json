@@ -1,0 +1,10 @@
+{
+  "_purpose": "Staff send this flow from the inbox (Send Flow) to clear the AI's conversation context when the bot keeps following an old topic. The inbox keeps every message; the AI only stops reading what came before. Created by make_reset_flow.py from the old handback version.",
+  "name": "Làm mới ngữ cảnh: xóa lịch sử AI",
+  "steps": [
+    {
+      "step": "Perform Action",
+      "stepType": "aiDeleteMessageHistory"
+    }
+  ]
+}

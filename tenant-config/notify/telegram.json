@@ -5,7 +5,7 @@
   "_chat": "Group chat id <TELEGRAM_CHAT_ID>. It stays the same when members join; it changes if Telegram upgrades the group to a supergroup, then re-read it with getUpdates.",
   "flows": [
     {
-      "name": "báo nhân viên – cần hỗ trợ",
+      "name": "Báo nhân viên: cần hỗ trợ",
       "text": "🙋 <b>Khách cần nhân viên</b>\n👤 {{full_name}} — {{user_channel}}\n🔗 <a href=\"{{inbox_link}}\">Mở cuộc trò chuyện</a>"
     }
   ],
@@ -31,7 +31,7 @@
       "actions": [
         {
           "type": "Start flow",
-          "flow": "báo nhân viên – cần hỗ trợ"
+          "flow": "Báo nhân viên: cần hỗ trợ"
         }
       ]
     },
@@ -41,7 +41,7 @@
       "actions": [
         {
           "type": "Start flow",
-          "flow": "báo nhân viên – chờ chốt lịch"
+          "flow": "Báo nhân viên: chờ chốt lịch"
         }
       ]
     },
@@ -51,7 +51,7 @@
       "actions": [
         {
           "type": "Start flow",
-          "flow": "báo nhân viên – chờ đổi/hủy"
+          "flow": "Báo nhân viên: chờ đổi/hủy"
         }
       ]
     }

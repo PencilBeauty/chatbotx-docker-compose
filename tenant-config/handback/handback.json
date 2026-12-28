@@ -2,7 +2,7 @@
   "_purpose": "When the bot is turned back on, the pending tags and the reminder flag come off, so the guest's next request applies them again and alerts staff. History is not deleted here: the bot resumes lazily on the guest's next message, so deleting now would drop that message and leave the AI with an empty prompt. History is deleted at handover instead (notify/telegram.json, _history).",
   "flows": [
     {
-      "name": "Mở lại trả lời tự động – gỡ thẻ chờ, dừng nhắc",
+      "name": "Mở lại trả lời tự động: gỡ thẻ chờ, dừng nhắc",
       "_note": "Already exists in the workspace: an empty Send Message start node, then Perform Action.",
       "steps": [
         {
@@ -27,12 +27,12 @@
   ],
   "triggers": [
     {
-      "name": "Bot nhận lại",
+      "name": "Mở lại trả lời tự động",
       "event": "conversationTransferredToBot",
       "actions": [
         {
           "type": "Start flow",
-          "flow": "Mở lại trả lời tự động – gỡ thẻ chờ, dừng nhắc"
+          "flow": "Mở lại trả lời tự động: gỡ thẻ chờ, dừng nhắc"
         }
       ]
     }
