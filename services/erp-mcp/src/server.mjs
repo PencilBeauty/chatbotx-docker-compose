@@ -93,7 +93,7 @@ function replying(action, handler) {
 // The guest's language, named on every call so templates and replies come back in it.
 const LANGUAGE = z
   .enum(["vi", "en"])
-  .describe("The guest's language: en when their latest message is written wholly in another language than Vietnamese; vi otherwise (a greeting or borrowed word like hi, ok, shop, sorry alone is vi). Templates and reply come back in it.")
+  .describe("The guest's language: en when the sentences of their latest message are written in another language than Vietnamese (names of streets, places, people or services do not count); vi otherwise (a greeting or borrowed word like hi, ok, shop, sorry alone is vi). Templates and reply come back in it.")
 
 function alerting(kind, chat, handler) {
   return async (args) => {
