@@ -384,7 +384,7 @@ function buildServer(chat = {}) {
         language: LANGUAGE,
         address: ADDRESS,
         answered: z.array(z.string().min(1).max(40)).max(20)
-          .describe("The form lines (\"• Label:\", e.g. Giờ, Chi nhánh, Số điện thoại) the guest already answered in this chat or that are on file, by label as written in the form: a time they gave answers Giờ, a branch Chi nhánh, a service Dịch vụ, a number of people or slots Số khách, a mobile on file Số điện thoại. Those lines are left out of the text. [] when none or the template has no form."),
+          .describe("The form lines (\"• Label:\", e.g. Giờ, Chi nhánh, Số điện thoại) the guest already answered in this chat or that are on file, by label as written in the form: a time they gave answers Giờ, a day Ngày (a time with no day means today), a branch Chi nhánh, a name they gave or the profile name on file Tên, a service Dịch vụ, a number of people or slots Số khách, a mobile on file Số điện thoại. Those lines are left out of the text. [] when none or the template has no form."),
       },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },

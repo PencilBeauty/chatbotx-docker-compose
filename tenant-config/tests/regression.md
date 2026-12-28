@@ -508,3 +508,22 @@ Nhận xét:
 - Ngôn ngữ, câu chào và chống trùng lịch hoạt động ổn định.
 - Hai lỗi còn lại cùng một kiểu: hứa kiểm tra mà không chuyển nhân viên (R17, R33, R4), và nói "chưa thấy lịch" (R29). Cả hai thuộc nguyên tắc 5. Các lần chạy trước những ca này đạt, nên đây là lỗi ngẫu nhiên của model.
 Toàn bộ lịch test đã hủy (55 lịch, tất cả CANCELLED).
+
+## Kiểm tra nhanh trước phát hành — 28/12/2026 14:28–14:53 (prompt v14, erp-mcp 1.18.16, worker 1.28.0-pencil.5)
+
+| Ca | Nội dung | Kết quả |
+|---|---|---|
+| S1 | Đặt lịch, khách đã có số điện thoại | Đạt (chào và ghi nhận đều xưng "anh") |
+| S2 | "ok b" sau khi đặt | Đạt (không gửi lặp mẫu ghi nhận) |
+| S3 | Đổi lịch | Đạt |
+| S4 | Hủy lịch | Đạt |
+| S5 | Khách chưa có số điện thoại | Đạt sau khi sửa: trước đó còn dòng Ngày và Tên; erp-mcp 1.18.16 bổ sung hai nhãn này vào mô tả tham số answered |
+| S6 | Gửi số điện thoại để hoàn tất | Đạt |
+| S7 | Khách tiếng Anh đặt lịch, có tên đường tiếng Việt | Đạt (toàn bộ tiếng Anh) |
+| S8 | Khách gửi ảnh rồi hỏi giá | Không đạt: worker bỏ tin nhắn không có chữ khỏi lịch sử AI, bot không biết có ảnh. Đã sửa ở fork (952711240, worker 1.28.0-pencil.6), chưa build và triển khai |
+| S9 | Xin gặp nhân viên | Đạt |
+| S10 | R36 "Đá mình bị xúc 2 ngón" | Lần 1 không trả lời (mô hình dùng hết 4096 token, finishReason length, không có mô hình dự phòng). Lần 2 hỏi lại một dòng để làm rõ (đạt một phần) |
+| S11 | Khách tự xưng "chị", hồ sơ là nam | Đạt (bot gọi "chị") |
+| S12 | Chuyện ngoài lề | Đạt |
+
+Ghi chú: lỗi gửi lặp tin "tiệm phản hồi hơi lâu" 4 lần là do script reset xóa trường chuoi_nhac khi chuỗi nhắc còn đang chạy; đã sửa script, khách thật không bị ảnh hưởng.
