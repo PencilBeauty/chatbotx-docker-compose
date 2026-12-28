@@ -527,3 +527,5 @@ Toàn bộ lịch test đã hủy (55 lịch, tất cả CANCELLED).
 | S12 | Chuyện ngoài lề | Đạt |
 
 Ghi chú: lỗi gửi lặp tin "tiệm phản hồi hơi lâu" 4 lần là do script reset xóa trường chuoi_nhac khi chuỗi nhắc còn đang chạy; đã sửa script, khách thật không bị ảnh hưởng.
+
+Bổ sung 28/12/2026 16:25 (worker 1.28.0-pencil.6, fork 952711240; thêm model DeepSeek dự phòng): chạy lại S8, khách gửi ảnh rồi nhắn "làm bộ này bao nhiêu vậy shop" sau 4 giây. Bot gọi image_reader, nhận ra ảnh là bảng giá của tiệm, xin ảnh mẫu móng và báo giá các combo: ĐẠT. Lưu ý vận hành: token GHCR trên VPS đã hết hạn, image pencil.6 được chuyển lên bằng docker save/load; cần đăng nhập lại GHCR bằng PAT read:packages mới.
