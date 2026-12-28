@@ -4,15 +4,22 @@ export function createSavedReplies(path) {
   const forBot = () => JSON.parse(readFileSync(path, "utf8")).replies.filter((reply) => !reply.staffOnly)
 
   return {
-    get({ shortcut, answered, language }) {
+    get({ shortcut, answered, language, address }) {
       const replies = forBot()
       const reply = replies.find((candidate) => candidate.shortcut === shortcut)
       const text = language === "en" && reply?.text_en ? reply.text_en : reply?.text
       return reply
-        ? { status: "ok", text: withoutAnswered(reply.text, text, answered) }
+        ? { status: "ok", text: addressed(withoutAnswered(reply.text, text, answered), address) }
         : { status: "not_found", available: replies.map(({ shortcut: name, use }) => ({ shortcut: name, use })) }
     },
   }
+}
+
+// Templates write the guest as "anh/chị"; it becomes the form of address the bot uses for them,
+// keeping a capital at the start of a sentence.
+function addressed(text, address) {
+  if (!address || address === "anh/chị") return text
+  return text.replace(/(A|a)nh\/chị/g, (_, first) => (first === "A" ? address[0].toUpperCase() + address.slice(1) : address))
 }
 
 // A form line reads "• Label:" (with an optional hint after the colon). Lines whose label
