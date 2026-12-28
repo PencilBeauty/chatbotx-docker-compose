@@ -63,7 +63,7 @@ def update_files():
                        "lazily on the guest's next message, so deleting now would drop that message and leave the AI "
                        "with an empty prompt. History is deleted at handover instead (notify/telegram.json, _history).")
     flow = doc["flows"][0]
-    flow["name"] = "bot nhận lại – gỡ thẻ chờ"
+    flow["name"] = "Mở lại trả lời tự động – gỡ thẻ chờ, dừng nhắc"
     flow["_note"] = "Already exists in the workspace: an empty Send Message start node, then Perform Action."
     flow["steps"] = [s for s in flow["steps"] if s["stepType"] != "aiDeleteMessageHistory"]
     for s in flow["steps"]:

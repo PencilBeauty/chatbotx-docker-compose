@@ -101,9 +101,9 @@ Why it is built this way:
 
 ## Hand-back to the bot
 
-`handback/handback.json`: one trigger, built by hand in the UI, that starts the existing `bot nhận lại – xóa ngữ cảnh, gỡ thẻ chờ` flow: Remove Tag (`Chờ chốt lịch`, `Chờ đổi/hủy`), then Delete Message History. Staff confirm a request by messaging the guest in the inbox, which pauses the bot; handing the chat back clears the pending tags.
+`handback/handback.json`: one trigger, built by hand in the UI, that starts the existing `Mở lại trả lời tự động – gỡ thẻ chờ, dừng nhắc` flow: Clear Custom Field (`cho_nv`, which stops the staff reminder chain), then Remove Tag (`Chờ chốt lịch`, `Chờ đổi/hủy`). It does not delete the message history: the 🙋 handover flow does that (notify/telegram.json, _history). Staff confirm a request by messaging the guest in the inbox, which pauses the bot; handing the chat back clears the pending tags.
 
-1. Triggers: create `Bot nhận lại` that starts the flow `bot nhận lại – xóa ngữ cảnh, gỡ thẻ chờ`.
+1. Triggers: create `Bot nhận lại` that starts the flow `Mở lại trả lời tự động – gỡ thẻ chờ, dừng nhắc`.
 
 - The trigger fires whenever the bot is turned back on, by staff or by the automatic resume. Delete Message History moves the conversation's AI context marker to the latest message. The inbox keeps every message; the AI only stops reading what came before.
 - Without it the AI re-reads the whole chat after a hand-back, sees the complaint staff already handled, and hands over again.
