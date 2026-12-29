@@ -14,7 +14,7 @@ Source of truth for the salon AI config on the self-hosted ChatbotX stack. `erp-
 The salon narrowed the bot to the basics while bookings are still checked in the staff's Excel sheet.
 - The bot answers salon questions, the menu image, ERP prices for a named service and the combo list (Knowledge), and notes booking, change and cancel requests.
 - It still calls `create_booking`, `reschedule_booking` and `cancel_booking`, so the ERP gets the request, but it never tells the guest a time is booked, full or failed: staff confirm every request against the sheet and message the guest. The ERP sends guests no messages, so a request the staff later turn down never reached the guest as confirmed.
-- Photos, links, designs, complaints, free-time questions, bookings for more than 2 guests and anything unclear go to staff through `Connect user to Human`, at once. The bot speaks as the salon ("để em check"), never of staff, a bot or a handover (owner feedback 2026-12-20). A booking within an hour of now gets the hotline 0907 06 99 00 and goes to staff.
+- Photos, links, designs, complaints, free-time questions, bookings for more than 2 guests and anything unclear go to staff at once, through the AI action rule that writes the reason. The bot speaks as the salon ("để em check"), never of staff, a bot or a handover (owner feedback 2026-12-20). A booking within an hour of now gets the hotline 0907 06 99 00 and goes to staff.
 - Off the agent: `estimate_price`, `check_free_slots`.
 - Image Reader is on only so the bot can tell that a guest sent a photo: ChatbotX leaves photos out of the AI history. It reads the newest image in the conversation, whoever sent it and whenever. A photo sent with no text still gets no reply and no alert.
 - Tags renamed to Vietnamese for the staff (the AI Actions rules and triggers point at tag ids, so a rename keeps them): `interested` → `Quan tâm`, `booked` → `Chờ chốt lịch`, `declined` → `Không đặt`, `cancelled` → `Chờ đổi/hủy`. Handing the chat back to the bot (`Mở lại trả lời tự động`) removes `Chờ chốt lịch` / `Chờ đổi/hủy`, so the next request applies the tag again and fires its trigger. Staff never remove them by hand.
@@ -67,7 +67,7 @@ The worker is `1.23.0-pencil.5`: Image Reader's output limit is 4096 tokens inst
 ## Messages that are not bookings
 No tag or trigger per kind (broken nails, job seekers, sales pitches, ...): there are too many kinds to list.
 - The `interested` rule is written as what a customer does ("wants a nail service done"), not as a list of exceptions, so these messages never start the follow-up or move a pipeline card.
-- Complaints about the salon's work or service (broken nails, ...): the prompt hands over with `Connect user to Human` (ChatbotX's own handoff policy only hands over when the guest asks or the bot is stuck). The "Chuyển nhân viên" trigger then stops the follow-up.
+- Complaints about the salon's work or service (broken nails, ...): the prompt hands over through the AI action rule that writes the reason (`ly_do_can_nv`) and transfers to staff (notify/scripts/handoff_reason.py) (ChatbotX's own handoff policy only hands over when the guest asks or the bot is stuck). The "Chuyển nhân viên" trigger then stops the follow-up.
 - Answers to other questions (job form, policies) come from the Knowledge FAQ.
 - After changing the `interested` rule text, update it in AI Agent → AI Actions.
 
