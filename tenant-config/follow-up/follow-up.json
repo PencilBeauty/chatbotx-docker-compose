@@ -177,6 +177,11 @@
         {
           "type": "Remove Sequence",
           "sequence": "nhắn lại sau 24h"
+        },
+        {
+          "type": "Start Flow",
+          "flow": "Làm mới ngữ cảnh: xóa lịch sử AI",
+          "_why": "one place resets the AI context for every pause (🙋, staff reply, manual); applied by handback/reset_context_on_handover.py"
         }
       ]
     },
