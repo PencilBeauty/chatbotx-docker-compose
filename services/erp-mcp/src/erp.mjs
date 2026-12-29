@@ -180,5 +180,18 @@ export function createErpClient({ erpBaseUrl, erpTenantId, erpChatbotKey, erpTim
       }
       return bookings
     },
+
+    // Completed visits, newest first; reads at most 500 bookings, enough to tell a regular apart.
+    visitCount: async (mobile) => {
+      let visits = 0
+      for (let page = 0, last = false; !last && page < 5; page += 1) {
+        const query = new URLSearchParams({ mobile, size: "100", page: String(page) })
+        const body = await request(`/v1/public/bookings?${query}`, { headers: chatbotKey })
+        const content = body.content ?? []
+        visits += content.filter((booking) => booking.status === "COMPLETED").length
+        last = (body.last ?? true) || content.length === 0
+      }
+      return visits
+    },
   }
 }

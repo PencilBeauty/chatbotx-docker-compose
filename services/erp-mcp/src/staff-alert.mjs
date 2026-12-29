@@ -10,7 +10,7 @@ const when = ({ date, weekday, time }) => {
   return `${WEEKDAYS[weekday] ?? weekday} ${day}/${month}/${year} ${time}`
 }
 
-export function createStaffAlerts({ enabled, botToken, chatId, inboxBaseUrl, fetchImpl = fetch, now = Date.now }) {
+export function createStaffAlerts({ enabled, botToken, chatId, inboxBaseUrl, visitCount, fetchImpl = fetch, now = Date.now }) {
   const sent = new Map()
 
   function inboxLink({ workspaceId, conversationId }) {
@@ -22,17 +22,32 @@ export function createStaffAlerts({ enabled, botToken, chatId, inboxBaseUrl, fet
     return url.toString()
   }
 
-  function compose(kind, booking, previous, chat, taken) {
+  // Khách cũ / khách mới from completed bookings under this mobile; no line when the lookup fails.
+  async function history(mobile) {
+    if (!visitCount || !mobile) {
+      return undefined
+    }
+    try {
+      const visits = await visitCount(mobile)
+      return visits > 0 ? `⭐ Khách cũ: đã đến ${visits} lần` : "🆕 Khách mới: chưa có lịch hoàn thành"
+    } catch (error) {
+      log("warn", "staff_alert_history_failed", { error: error.message })
+      return undefined
+    }
+  }
+
+  function compose(kind, booking, previous, chat, taken, visits) {
     const title = {
       booked: booking.addition
         ? `✏️ <b>Khách bổ sung cho lịch ${escape(booking.existing_code)}</b> (chưa sửa lịch)`
         : booking.existing_code
         ? `➕ <b>Khách đã có lịch ${escape(booking.existing_code)} giờ này, xin đặt thêm</b> (chưa tạo lịch mới)`
-        : taken ? "📅 <b>Khách mới đặt lịch</b> (phần mềm báo giờ này đã kín)" : "📅 <b>Khách mới đặt lịch</b>",
+        : taken ? "📅 <b>Lịch hẹn mới</b> (phần mềm báo giờ này đã kín)" : "📅 <b>Lịch hẹn mới</b>",
       moved: taken ? "🔁 <b>Khách xin đổi lịch</b> (phần mềm báo giờ mới đã kín)" : "🔁 <b>Khách xin đổi lịch</b>",
       cancelled: "🔁 <b>Khách xin hủy lịch</b>",
     }[kind]
     const lines = [title, `👤 ${escape(booking.full_name || "Khách")}`]
+    if (visits) lines.push(visits)
     lines.push(`📍 ${escape(booking.branch_address || booking.branch)}`)
     lines.push(kind === "moved" && previous ? `🗓️ ${when(previous)} → ${when(booking)}` : `🗓️ ${when(booking)}`)
     if (booking.service) lines.push(`💅 ${escape(booking.service)}`)
@@ -78,7 +93,7 @@ export function createStaffAlerts({ enabled, botToken, chatId, inboxBaseUrl, fet
     if (!firstTime(key)) {
       return
     }
-    const text = compose(kind, booking, previous, chat, taken)
+    const text = compose(kind, booking, previous, chat, taken, await history(booking.mobile))
     for (const attempt of [1, 2]) {
       try {
         await post(text)
