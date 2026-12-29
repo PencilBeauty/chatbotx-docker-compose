@@ -58,6 +58,12 @@
               "field": "Last interaction (minutes ago)",
               "operator": "<=",
               "value": 1380
+            },
+            {
+              "field": "Conversation transferred to human",
+              "operator": "is",
+              "value": false,
+              "_why": "staff reply or hand-off pauses the bot 24h; no follow-up while staff handle the guest"
             }
           ],
           "false": "end"
@@ -83,6 +89,12 @@
               "field": "Last interaction (minutes ago)",
               "operator": "<=",
               "value": 1380
+            },
+            {
+              "field": "Conversation transferred to human",
+              "operator": "is",
+              "value": false,
+              "_why": "staff reply or hand-off pauses the bot 24h; no follow-up while staff handle the guest"
             }
           ],
           "false": "end"
