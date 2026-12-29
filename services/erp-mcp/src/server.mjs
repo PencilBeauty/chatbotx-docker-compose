@@ -68,6 +68,7 @@ const staffAlerts = createStaffAlerts({
   botToken: config.telegramBotToken,
   chatId: config.telegramChatId,
   inboxBaseUrl: config.inboxBaseUrl,
+  visitCount: erp.visitCount,
 })
 
 // A booking request the salon received (booked, passed to staff, or already in place)
