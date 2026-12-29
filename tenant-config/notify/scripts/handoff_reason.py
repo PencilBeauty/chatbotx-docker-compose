@@ -29,7 +29,7 @@ PROMPT_FILE = "/root/chatbot/tenant-config/ai-agents/salon.json"
 
 RULE = {
     "id": RULE_ID,
-    "when": ("In this reply you pass the guest to staff (you tell them you will check and get back to them). "
+    "when": ("This reply handles a request on the Pass to staff list: you ask for the details staff need, or say you will check and get back to them. "
              "Value: why staff are needed, in Vietnamese, under 15 words, plain words without quotes or angle brackets, "
              "like: Bảo hành: móng bong sau 3 ngày / Hỏi giờ trống tối nay chi nhánh Q1 / Ảnh mẫu cần báo giá / "
              "Phàn nàn thái độ nhân viên / Khách muốn gặp nhân viên."),
