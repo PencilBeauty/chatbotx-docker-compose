@@ -10,8 +10,8 @@
     {
       "shortcut": "datlich",
       "use": "Guest wants to book: ask for the details",
-      "text": "Anh/chị cho em xin thông tin đặt lịch của mình, để em check lại thông tin phản hồi cho mình nhé:\n• Tên:\n• Số điện thoại:\n• Giờ:\n• Ngày:\n• Số khách:\n• Dịch vụ: làm tay hay chân/chà gót\n• Chi nhánh:\n• Ghi chú:",
-      "text_en": "Could you share your booking details so we can check and get back to you:\n• Name:\n• Phone number:\n• Time:\n• Date:\n• Number of guests:\n• Service: hands, or feet/heel scrub\n• Branch:\n• Note:"
+      "text": "Anh/chị cho em xin thông tin đặt lịch của mình, để em check lại thông tin phản hồi cho mình nhé:\n• Tên:\n• Số điện thoại:\n• Giờ:\n• Ngày:\n• Số khách:\n• Dịch vụ:\n• Chi nhánh:\n• Ghi chú:",
+      "text_en": "Could you share your booking details so we can check and get back to you:\n• Name:\n• Phone number:\n• Time:\n• Date:\n• Number of guests:\n• Service:\n• Branch:\n• Note:"
     },
     {
       "shortcut": "ghinhan",
