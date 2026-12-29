@@ -9,16 +9,48 @@ import {
   startTimeOf,
 } from "./booking.mjs"
 import { log } from "./log.mjs"
-import { toRanges, weekdayOf } from "./slots.mjs"
+import { weekdayOf } from "./slots.mjs"
+import { nowIn } from "./days.mjs"
 
-export function createBookingService({ erp, desk, consents, bookingSource, privacyPolicyUrl, defaultServiceIds }) {
-  async function prepare({ service_ids, branch_id, date, time, guests, full_name, mobile, note }) {
+const ADDITION_TTL_MS = 24 * 60 * 60 * 1000
+const words = (text) => new Set(String(text ?? "").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean))
+
+export function createBookingService({ erp, desk, consents, bookingSource, privacyPolicyUrl, defaultServiceIds, salonTimeZone }) {
+  // What was already passed to staff per booking, so a model re-calling the tool on "ok" adds nothing twice.
+  const passed = new Map()
+
+  function passedFor(code) {
+    const time = Date.now()
+    for (const [key, entry] of passed) {
+      if (time - entry.at > ADDITION_TTL_MS) passed.delete(key)
+    }
+    return passed.get(code) ?? { serviceIds: new Set(), words: new Set(), at: time }
+  }
+
+  // What in this call staff were not told yet for the visit under key; remembers it as told.
+  function newsFor(key, knownServiceIds, knownNote, { service_ids, chosen, note }) {
+    const before = passedFor(key)
+    const knownIds = new Set([...knownServiceIds, ...before.serviceIds])
+    const knownWords = new Set([...words(knownNote), ...before.words])
+    const services = service_ids?.length ? chosen.filter((item) => !knownIds.has(item.service_id)) : []
+    // A note counts as new only when it says something not said before (two or more new words), not a rewording.
+    const newWords = [...words(note)].filter((word) => !knownWords.has(word))
+    const addedNote = newWords.length >= 2 ? note.trim() : undefined
+    passed.set(key, {
+      serviceIds: new Set([...before.serviceIds, ...services.map((item) => item.service_id)]),
+      words: new Set([...before.words, ...words(note)]),
+      at: Date.now(),
+    })
+    return { services, note: addedNote }
+  }
+  async function prepare({ service_ids, branch_id, date, time, guests, full_name, mobile, note, another_visit }) {
     const name = normalizeName(full_name) || "Khách"
     const phone = normalizeMobile(mobile)
     if (!name || !phone) {
       return {
         status: "invalid_contact",
         invalid: [...(name ? [] : ["full_name"]), ...(phone ? [] : ["mobile"])],
+        detail: "Ask again only for the invalid field, in one short sentence; everything else they gave is kept for the next call.",
       }
     }
     const [services, branches] = await Promise.all([erp.activeServices(), erp.activeBranches()])
@@ -50,14 +82,62 @@ export function createBookingService({ erp, desk, consents, bookingSource, priva
     const existing = await erp.bookingsByMobile(phone)
     const wanted = draftInterval({ start_time, duration_min: service.duration_min })
     const booked = existing.find((booking) => overlapsBooking(booking, wanted))
+    if (booked && booked.start_time.slice(0, 16) === start_time.slice(0, 16)
+      && booked.guest_count === guests && booked.branch?.branch_name === branch.name) {
+      // The same visit asked again: either nothing new (a model re-calling the tool on "ok"),
+      // or details added to it (a service, a note) that only staff can put on the booking.
+      const news = newsFor(booked.booking_code, (booked.booking_items ?? []).map((item) => item.service_id), booked.note, { service_ids, chosen, note })
+      const addedServices = news.services
+      const addedNote = news.note
+      if (addedServices.length === 0 && !addedNote) {
+        return { status: "duplicate" }
+      }
+      const receipt = bookingReceipt(booked)
+      return {
+        status: "added",
+        request: {
+          ...receipt,
+          full_name: name,
+          mobile: phone,
+          existing_code: booked.booking_code,
+          addition: true,
+          added_service: addedServices.map((item) => item.name).join(", ") || undefined,
+          note: addedNote,
+        },
+      }
+    }
     if (booked) {
       return {
         status: "already_booked",
         booking: bookingReceipt(booked),
+        request: { full_name: name, mobile: phone, service: service.name, branch: branch.name, branch_address: branch.address, date, weekday, time, guests, note, existing_code: booked.booking_code },
+      }
+    }
+    // Another time while a booking is still ahead is a change or a second visit; only the guest knows which.
+    const now = nowIn(salonTimeZone).slice(0, 16)
+    const upcoming = existing.filter((booking) => booking.status !== "CANCELLED" && booking.start_time?.slice(0, 16) > now)
+    if (!booked && upcoming.length > 0 && !another_visit) {
+      return {
+        status: "has_booking",
+        bookings: upcoming.map((booking) => bookingReceipt(booking)),
+        detail: "Nothing was booked. They already have the booking(s) above: ask in one short sentence whether they want to move it to the new time or book another visit too. Move = reschedule_booking. Another visit = call create_booking again with another_visit true.",
       }
     }
     if (!slots.some((slot) => slot.slice(11, 16) === time)) {
-      return { status: "slot_taken", date, weekday, time, free_ranges: toRanges(slots) }
+      // The same request already passed to staff: they contact the guest and read the chat for
+      // anything added since, so a repeat call (a model re-calling the tool on "ok") passes nothing again.
+      const key = [phone, date, time, branch_id, guests].join("|")
+      if (passed.has(key) && Date.now() - passed.get(key).at <= ADDITION_TTL_MS) {
+        return { status: "duplicate" }
+      }
+      passed.set(key, { serviceIds: new Set(), words: new Set(), at: Date.now() })
+      return {
+        status: "slot_taken",
+        date,
+        weekday,
+        time,
+        request: { full_name: name, mobile: phone, service: service.name, branch: branch.name, branch_address: branch.address, date, weekday, time, guests, note },
+      }
     }
     const draft = {
       service_ids: chosen.map((item) => item.service_id),

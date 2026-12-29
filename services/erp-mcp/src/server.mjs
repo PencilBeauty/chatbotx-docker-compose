@@ -6,12 +6,14 @@ import { z } from "zod"
 import { createConsentLedger } from "./consent.mjs"
 import { createErpClient, ErpRejectedError, ErpUnavailableError } from "./erp.mjs"
 import { toRanges, weekdayOf } from "./slots.mjs"
-import { DAY_DESCRIPTION, DAY_PATTERN, resolveDay } from "./days.mjs"
+import { DAY_DESCRIPTION, DAY_PATTERN, nowIn, resolveDay } from "./days.mjs"
 import { createBookingDesk } from "./booking.mjs"
 import { createBookingService } from "./booking-service.mjs"
 import { createManageService } from "./manage-service.mjs"
 import { BASES, createEstimator, EXTENSIONS, LEVELS, NAIL_ART, REMOVAL, STRENGTHEN } from "./estimate.mjs"
 import { log } from "./log.mjs"
+import { createSavedReplies } from "./saved-replies.mjs"
+import { createStaffAlerts } from "./staff-alert.mjs"
 
 const config = {
   port: Number(process.env.PORT ?? 8080),
@@ -30,7 +32,12 @@ const config = {
   resultTtlMs: Number(process.env.BOOKING_RESULT_TTL_MS ?? 86400000),
   catalogCacheMs: Number(process.env.CATALOG_CACHE_MS ?? 300000),
   salonTimeZone: process.env.SALON_TIME_ZONE ?? "Asia/Ho_Chi_Minh",
+  savedRepliesPath: process.env.SAVED_REPLIES_PATH ?? "/config/saved-replies.json",
   maxBodyBytes: 64 * 1024,
+  staffAlerts: process.env.STAFF_ALERTS === "on",
+  telegramBotToken: process.env.TELEGRAM_BOT_TOKEN,
+  telegramChatId: process.env.TELEGRAM_CHAT_ID,
+  inboxBaseUrl: process.env.INBOX_BASE_URL,
   defaultServiceIds: (process.env.DEFAULT_SERVICE_IDS ?? "").split(",").map(Number).filter((id) => id > 0),
 }
 
@@ -47,11 +54,61 @@ const booking = createBookingService({
   bookingSource: config.bookingSource,
   privacyPolicyUrl: config.privacyPolicyUrl,
   defaultServiceIds: config.defaultServiceIds,
+  salonTimeZone: config.salonTimeZone,
 })
 
 const manage = createManageService({ erp, salonTimeZone: config.salonTimeZone })
 
 const estimate = createEstimator({ erp: priceErp })
+
+const savedReplies = createSavedReplies(config.savedRepliesPath)
+
+const staffAlerts = createStaffAlerts({
+  enabled: config.staffAlerts && Boolean(config.telegramBotToken && config.telegramChatId),
+  botToken: config.telegramBotToken,
+  chatId: config.telegramChatId,
+  inboxBaseUrl: config.inboxBaseUrl,
+})
+
+// A booking request the salon received (booked, passed to staff, or already in place)
+// gets the ghinhan template as the bot's whole answer, filled with the action
+// (a function of the payload when it depends on the status: an addition is a change).
+const RECEIVED = new Set(["ok", "slot_taken", "already_booked", "added", "unchanged", "already_cancelled"])
+
+const ACTION_EN = { "đặt": "booking", "đổi": "change", "hủy": "cancellation" }
+
+function replying(action, handler) {
+  return async ({ language, address, ...args }) => {
+    const payload = await handler(args)
+    if (RECEIVED.has(payload?.status)) {
+      const template = savedReplies.get({ shortcut: "ghinhan", language, address })
+      if (template.status === "ok") {
+        const verb = typeof action === "function" ? action(payload) : action
+        payload.reply = template.text.replace(/\[[^\]]+\]/, language === "en" ? ACTION_EN[verb] : verb)
+      }
+    }
+    return payload
+  }
+}
+
+// The guest's language, named on every call so templates and replies come back in it.
+const LANGUAGE = z
+  .enum(["vi", "en"])
+  .describe("The guest's language: en when the sentences of their latest message are written in another language than Vietnamese (names of streets, places, people or services do not count); vi otherwise (a greeting or borrowed word like hi, ok, shop, sorry alone is vi). Templates and reply come back in it.")
+
+// How the bot addresses the guest, named on every call so templates come back with it.
+const ADDRESS = z
+  .enum(["anh", "chị", "anh/chị"])
+  .describe("How you address the guest (Voice): anh when their gender on profile is Male, chị when Female, anh/chị when Male/Female; the guest's own words in this chat win. Templates and reply come back with it.")
+
+function alerting(kind, chat, handler) {
+  return async (args) => {
+    const payload = await handler(args)
+    staffAlerts.notify(kind, { ...payload }, chat).catch((error) => log("warn", "staff_alert_failed", { kind, error: error.message }))
+    delete payload?.request
+    return payload
+  }
+}
 
 const ERP_UNAVAILABLE = {
   status: "erp_unavailable",
@@ -66,6 +123,11 @@ const BOOKING_UNAVAILABLE = {
 const CHANGE_UNAVAILABLE = {
   status: "erp_unavailable",
   detail: "The salon system did not answer, so the change is not confirmed. find_my_bookings shows the booking's current state.",
+}
+
+const TEMPLATES_UNAVAILABLE = {
+  status: "unavailable",
+  detail: "The salon templates could not be read; write the reply yourself.",
 }
 
 const BOOKING_CODE = z.string().min(1).max(40).describe("booking_code from find_my_bookings or given earlier in this chat")
@@ -104,7 +166,7 @@ async function runTool(name, args, handler, unavailable = ERP_UNAVAILABLE) {
   }
 }
 
-function buildServer() {
+function buildServer(chat = {}) {
   const server = new McpServer({ name: "pencil-erp", version: "1.10.0" })
 
   server.registerTool(
@@ -141,7 +203,7 @@ function buildServer() {
     "list_branches",
     {
       description:
-        "Bookable branches: branch_id, name, address, hours, phone. Guests shorten names (street only, no accents).",
+        "Bookable branches: branch_id, name, address, hours, phone, map_url (Google Maps). Guests shorten names (street only, no accents).",
       inputSchema: {},
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
@@ -193,7 +255,7 @@ function buildServer() {
     "create_booking",
     {
       description:
-        "Books a visit: re-checks the time is free, then creates the booking. Call it once. Repeats for the same mobile and time return already_booked, never a second booking. status: ok = booked (booking, privacy_policy_url); already_booked = this mobile has an active overlapping booking (booking); slot_taken = not free, nothing booked (free_ranges); invalid_contact = fields in invalid rejected (Vietnamese mobiles only); invalid = id or date rejected (reason); rejected = salon system refused, nothing booked (reason). Dates come back with their weekday (English name; say it in the guest's language).",
+        "Books a visit: re-checks the time is free, then creates the booking. Call it once. status: ok = booked (booking, privacy_policy_url); duplicate = this exact visit was already passed on with nothing new, nothing to do: send no template, just answer their latest message briefly (to an ok or thanks, a warm thanks only: it is still not confirmed, so no see-you); added = this visit is already booked and what they added (services, note) is passed to staff; already_booked = this mobile already has a booking at that time (booking), nothing new booked, the request is passed to staff; has_booking = they already have an upcoming booking at another time, nothing booked: ask whether to move it (reschedule_booking) or book another visit (call again with another_visit); slot_taken = the request is passed to staff, nothing booked; invalid_contact = fields in invalid rejected (Vietnamese mobiles only), ask again only for those; invalid = id or date rejected (reason); rejected = salon system refused, nothing booked (reason). Dates come back with their weekday (English name; say it in the guest's language). When the result has reply, that reply is the whole answer to the guest.",
       inputSchema: {
         service_ids: z
           .array(z.number().int().positive())
@@ -202,24 +264,35 @@ function buildServer() {
           .optional()
           .describe("Only the services the guest named (service_id from list_services); each guest gets all of them. Leave out when no service was named: the salon's default is used."),
         branch_id: z.number().int().positive(),
-        day: z.string().regex(DAY_PATTERN).describe(DAY_DESCRIPTION),
+        day: z.string().regex(DAY_PATTERN).optional().describe(`${DAY_DESCRIPTION} Leave out when they gave only a time: today is used while that time is still ahead.`),
         time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).describe("HH:MM start time"),
-        guests: z.number().int().min(1).max(10).default(1),
+        guests: z.number().int().min(1).max(10).default(1).describe("How many people are coming in total, everyone the guest books for (\"10 người\" = 10), whatever services each gets"),
         full_name: z.string().max(100).default("").describe("The guest's name; leave out if unknown"),
         mobile: z.string().min(1).max(20),
+        another_visit: z
+          .boolean()
+          .default(false)
+          .describe("true only after a has_booking result, when the guest said they want another visit besides the booking they have"),
+        language: LANGUAGE,
+        address: ADDRESS,
         note: z
           .string()
           .max(300)
           .optional()
           .describe(
-            "For staff: what the guest said in this chat relevant to the visit (nail condition, allergies, preferred staff or design, past issues), brief, in their language. Their words only.",
+            "For staff: what the guest said in this chat relevant to the visit (how a group splits the services, names of who is coming or of staff they want, nail condition, allergies, design, past issues), brief, in their language. Their words only.",
           ),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     (args) =>
-      runTool("create_booking", args, ({ day, ...rest }) =>
-        booking.book({ ...rest, date: resolveDay(day, config.salonTimeZone) }),
+      runTool("create_booking", args, replying(({ status }) => (status === "added" ? "đổi" : "đặt"), alerting("booked", chat, ({ day, ...rest }) => {
+        // Only a time given: today, unless that time has already passed today.
+        if (!day && rest.time <= nowIn(config.salonTimeZone).slice(11, 16)) {
+          return { status: "invalid", reason: "That time has already passed today and no day was given: ask which day." }
+        }
+        return booking.book({ ...rest, date: resolveDay(day ?? "today", config.salonTimeZone) })
+      })),
         BOOKING_UNAVAILABLE,
       ),
   )
@@ -256,7 +329,7 @@ function buildServer() {
     "find_my_bookings",
     {
       description:
-        "The guest's upcoming bookings that can still be cancelled or moved, for the guest's own mobile (given in this chat or on file), soonest first, with service_id and branch_id for check_free_slots. status: ok = bookings; none = no upcoming booking for this mobile; invalid_contact = not a Vietnamese mobile.",
+        "The guest's upcoming bookings that can still be cancelled or moved, for the guest's own mobile (given in this chat or on file), soonest first, with service_id and branch_id for check_free_slots. status: ok = bookings; none = nothing found for this mobile: say nothing about it, pass it to staff; invalid_contact = not a Vietnamese mobile.",
       inputSchema: { mobile: z.string().min(1).max(20) },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
@@ -267,22 +340,24 @@ function buildServer() {
     "cancel_booking",
     {
       description:
-        "Cancels one of the guest's bookings. status: ok = cancelled (booking); already_cancelled; not_found = this mobile has no booking with that code, say nothing about it; not_changeable = already started or done (booking_status); rejected = salon system refused, nothing changed (reason); invalid_contact.",
+        "Cancels one of the guest's bookings. status: ok = cancelled (booking); already_cancelled; not_found = this mobile has no booking with that code, say nothing about it; not_changeable = already started or done (booking_status); rejected = salon system refused, nothing changed (reason); invalid_contact. When the result has reply, that reply is the whole answer to the guest.",
       inputSchema: {
         booking_code: BOOKING_CODE,
         mobile: z.string().min(1).max(20),
         guest_confirmed: z.literal(true).describe("true only if the guest's latest message clearly agrees to cancel this booking"),
+        language: LANGUAGE,
+        address: ADDRESS,
       },
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     },
-    (args) => runTool("cancel_booking", args, manage.cancel, CHANGE_UNAVAILABLE),
+    (args) => runTool("cancel_booking", args, replying("hủy", alerting("cancelled", chat, manage.cancel)), CHANGE_UNAVAILABLE),
   )
 
   server.registerTool(
     "reschedule_booking",
     {
       description:
-        "Moves one of the guest's bookings to a new day and time, same service, branch and guests. Re-checks the time is free first. status: ok = moved (booking, previous); slot_taken = not free, nothing changed (free_ranges that day); unchanged = already at that time; not_found = this mobile has no booking with that code, say nothing about it; not_changeable = already started or done (booking_status); rejected or invalid = nothing changed (reason); invalid_contact. Dates come back with their weekday (English name; say it in the guest's language).",
+        "Moves one of the guest's bookings to a new day and time, same service, branch and guests. Re-checks the time is free first. status: ok = moved (booking, previous); slot_taken = the request is passed to staff, nothing changed; unchanged = already at that time; not_found = this mobile has no booking with that code, say nothing about it; not_changeable = already started or done (booking_status); rejected or invalid = nothing changed (reason); invalid_contact. Dates come back with their weekday (English name; say it in the guest's language). When the result has reply, that reply is the whole answer to the guest.",
       inputSchema: {
         booking_code: BOOKING_CODE,
         mobile: z.string().min(1).max(20),
@@ -291,6 +366,8 @@ function buildServer() {
         guest_confirmed: z
           .literal(true)
           .describe("true only if the guest's latest message clearly agrees to move this booking to this day and time"),
+        language: LANGUAGE,
+        address: ADDRESS,
       },
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     },
@@ -298,9 +375,25 @@ function buildServer() {
       runTool(
         "reschedule_booking",
         args,
-        ({ day, ...rest }) => manage.reschedule({ ...rest, date: resolveDay(day, config.salonTimeZone) }),
+        replying("đổi", alerting("moved", chat, ({ day, ...rest }) => manage.reschedule({ ...rest, date: resolveDay(day, config.salonTimeZone) }))),
         CHANGE_UNAVAILABLE,
       ),
+  )
+
+  server.registerTool(
+    "saved_reply",
+    {
+      description: "The salon's own message templates. Call with the shortcut whose use fits, then send the text word for word, filling each [..] from the chat. Lines named in answered are already removed from the text. status: ok = text; not_found = the templates that exist (shortcut, use).",
+      inputSchema: {
+        shortcut: z.string().min(1).max(40),
+        language: LANGUAGE,
+        address: ADDRESS,
+        answered: z.array(z.string().min(1).max(40)).max(20)
+          .describe("The form lines (\"• Label:\", e.g. Giờ, Chi nhánh, Số điện thoại) the guest already answered in this chat or that are on file, by label as written in the form: a time they gave answers Giờ, a day Ngày (a time with no day means today), a branch Chi nhánh, a name they gave or the profile name on file Tên, a service Dịch vụ, a number of people or slots Số khách, a mobile on file Số điện thoại. Those lines are left out of the text. [] when none or the template has no form."),
+      },
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    (args) => runTool("saved_reply", args, savedReplies.get, TEMPLATES_UNAVAILABLE),
   )
 
   return server
@@ -357,7 +450,14 @@ async function handleMcp(req, res) {
     sendJson(res, 400, { jsonrpc: "2.0", error: { code: -32700, message: error.message }, id: null })
     return
   }
-  const server = buildServer()
+  const header = (name) => {
+    const value = req.headers[name]
+    return typeof value === "string" && /^[0-9]{1,20}$/.test(value) ? value : undefined
+  }
+  const server = buildServer({
+    conversationId: header("x-chatbotx-conversation-id"),
+    workspaceId: header("x-chatbotx-workspace-id"),
+  })
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true })
   res.on("close", () => {
     transport.close()

@@ -1,0 +1,47 @@
+{
+  "_purpose": "Saved replies (Phản hồi đã lưu): one source for staff and bot. Git is the source of truth: sync.py overwrites the UI (updates by shortcut, adds missing, deletes the rest). Edit here, never in the UI. [..] = fill from the chat.",
+  "replies": [
+    {
+      "shortcut": "chao",
+      "use": "First reply in a conversation",
+      "text": "Dạ Pencil NAILS xin chào anh/chị\nHiện tại bên em đang có 2 chi nhánh tại:\n📍273 Phan Xích Long, Phú Nhuận\n📍41 Trần Quý Cáp, Bình Thạnh\nTiệm nhận khách từ 9h đến 20h ạ.",
+      "text_en": "Hello from Pencil NAILS 💕\nWe have 2 branches:\n📍273 Phan Xích Long, Phú Nhuận\n📍41 Trần Quý Cáp, Bình Thạnh\nWe welcome guests from 9am to 8pm."
+    },
+    {
+      "shortcut": "datlich",
+      "use": "Guest wants to book: ask for the details",
+      "text": "Anh/chị cho em xin thông tin đặt lịch của mình, để em check lại thông tin phản hồi cho mình nhé:\n• Tên:\n• Số điện thoại:\n• Giờ:\n• Ngày:\n• Số khách:\n• Dịch vụ:\n• Chi nhánh:\n• Ghi chú:",
+      "text_en": "Could you share your booking details so we can check and get back to you:\n• Name:\n• Phone number:\n• Time:\n• Date:\n• Number of guests:\n• Service:\n• Branch:\n• Note:"
+    },
+    {
+      "shortcut": "ghinhan",
+      "use": "After a booking, change or cancel request is noted",
+      "text": "Dạ Pencil NAILS đã ghi nhận yêu cầu [đặt/đổi/hủy] lịch của anh/chị ạ. Bên em sẽ kiểm tra rồi nhắn xác nhận lại cho mình ngay nha 💕",
+      "text_en": "Pencil NAILS has received your [booking/change/cancellation] request. We will check and message you to confirm shortly 💕"
+    },
+    {
+      "shortcut": "baohanh",
+      "use": "Warranty or a problem with nails done here",
+      "text": "Anh/chị cho em xin lại thông tin lịch đặt gần nhất để em hỗ trợ mình nhanh nhất nhé:\n• Tên:\n• Lịch đã làm (ngày/giờ):\n• Chi nhánh:\n• Dịch vụ muốn bảo hành:\n• Ngày giờ muốn qua sửa:",
+      "text_en": "Could you share the details of your last visit so we can help you as fast as possible:\n• Name:\n• Visit (date/time):\n• Branch:\n• Service to fix under warranty:\n• When you would like to come in:"
+    },
+    {
+      "shortcut": "xacnhan",
+      "staffOnly": true,
+      "use": "Staff: booking confirmed against the schedule",
+      "text": "Dạ tiệm xác nhận lịch hẹn của anh/chị lúc [giờ] [thứ, ngày] tại chi nhánh 📍[địa chỉ] ạ. Hẹn gặp anh/chị nha 💕"
+    },
+    {
+      "shortcut": "giulich15p",
+      "staffOnly": true,
+      "use": "Staff: hold policy, sent after confirming",
+      "text": "Để thợ chuẩn bị chu đáo và không ảnh hưởng đến các ca đặt lịch sau, tiệm xin phép giữ lịch hẹn tối đa 15 phút ạ. Nếu mình có thay đổi kế hoạch hoặc đến trễ hơn, anh/chị nhắn tiệm sớm để tiệm chủ động sắp xếp ca trống tiếp theo cho mình nha 💕"
+    },
+    {
+      "shortcut": "hotline",
+      "use": "Guest needs help fast",
+      "text": "Dạ anh/chị gọi hotline 0907 06 99 00 để tiệm hỗ trợ mình nhanh nhất nha 💕",
+      "text_en": "Please call our hotline 0907 06 99 00 so we can help you as fast as possible 💕"
+    }
+  ]
+}

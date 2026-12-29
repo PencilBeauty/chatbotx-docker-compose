@@ -72,6 +72,8 @@ export function bookingReceipt(booking, { note } = {}) {
   }
 }
 
+const visitOf = (draft) => [draft.branch_id, draft.start_time, draft.guests, [...draft.service_ids].sort().join(",")].join("|")
+
 export function createBookingDesk({ pendingTtlMs, resultTtlMs, now = Date.now }) {
   const pending = new Map()
   const results = new Map()
@@ -94,7 +96,11 @@ export function createBookingDesk({ pendingTtlMs, resultTtlMs, now = Date.now })
   return {
     hold(draft) {
       sweep()
-      pending.set(draft.mobile, { draft: { ...draft, key: randomUUID() }, expiresAt: now() + pendingTtlMs })
+      // The same visit asked again (a model calling the tool several times at once) keeps the key,
+      // so once() writes it a single time and the ERP sees one idempotency key.
+      const held = pending.get(draft.mobile)?.draft
+      const key = held && visitOf(held) === visitOf(draft) ? held.key : randomUUID()
+      pending.set(draft.mobile, { draft: { ...draft, key }, expiresAt: now() + pendingTtlMs })
     },
 
     draftOf(mobile) {
