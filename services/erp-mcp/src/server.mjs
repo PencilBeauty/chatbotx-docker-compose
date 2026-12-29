@@ -54,6 +54,7 @@ const booking = createBookingService({
   bookingSource: config.bookingSource,
   privacyPolicyUrl: config.privacyPolicyUrl,
   defaultServiceIds: config.defaultServiceIds,
+  salonTimeZone: config.salonTimeZone,
 })
 
 const manage = createManageService({ erp, salonTimeZone: config.salonTimeZone })
@@ -254,7 +255,7 @@ function buildServer(chat = {}) {
     "create_booking",
     {
       description:
-        "Books a visit: re-checks the time is free, then creates the booking. Call it once. status: ok = booked (booking, privacy_policy_url); duplicate = this exact visit was already passed on with nothing new, nothing to do: send no template, just answer their latest message briefly (to an ok or thanks, a warm thanks only: it is still not confirmed, so no see-you); added = this visit is already booked and what they added (services, note) is passed to staff; already_booked = this mobile already has a booking at that time (booking), nothing new booked, the request is passed to staff; slot_taken = the request is passed to staff, nothing booked; invalid_contact = fields in invalid rejected (Vietnamese mobiles only), ask again only for those; invalid = id or date rejected (reason); rejected = salon system refused, nothing booked (reason). Dates come back with their weekday (English name; say it in the guest's language). When the result has reply, that reply is the whole answer to the guest.",
+        "Books a visit: re-checks the time is free, then creates the booking. Call it once. status: ok = booked (booking, privacy_policy_url); duplicate = this exact visit was already passed on with nothing new, nothing to do: send no template, just answer their latest message briefly (to an ok or thanks, a warm thanks only: it is still not confirmed, so no see-you); added = this visit is already booked and what they added (services, note) is passed to staff; already_booked = this mobile already has a booking at that time (booking), nothing new booked, the request is passed to staff; has_booking = they already have an upcoming booking at another time, nothing booked: ask whether to move it (reschedule_booking) or book another visit (call again with another_visit); slot_taken = the request is passed to staff, nothing booked; invalid_contact = fields in invalid rejected (Vietnamese mobiles only), ask again only for those; invalid = id or date rejected (reason); rejected = salon system refused, nothing booked (reason). Dates come back with their weekday (English name; say it in the guest's language). When the result has reply, that reply is the whole answer to the guest.",
       inputSchema: {
         service_ids: z
           .array(z.number().int().positive())
@@ -268,6 +269,10 @@ function buildServer(chat = {}) {
         guests: z.number().int().min(1).max(10).default(1).describe("How many people are coming in total, everyone the guest books for (\"10 người\" = 10), whatever services each gets"),
         full_name: z.string().max(100).default("").describe("The guest's name; leave out if unknown"),
         mobile: z.string().min(1).max(20),
+        another_visit: z
+          .boolean()
+          .default(false)
+          .describe("true only after a has_booking result, when the guest said they want another visit besides the booking they have"),
         language: LANGUAGE,
         address: ADDRESS,
         note: z

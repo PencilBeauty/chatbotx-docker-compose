@@ -10,11 +10,12 @@ import {
 } from "./booking.mjs"
 import { log } from "./log.mjs"
 import { weekdayOf } from "./slots.mjs"
+import { nowIn } from "./days.mjs"
 
 const ADDITION_TTL_MS = 24 * 60 * 60 * 1000
 const words = (text) => new Set(String(text ?? "").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean))
 
-export function createBookingService({ erp, desk, consents, bookingSource, privacyPolicyUrl, defaultServiceIds }) {
+export function createBookingService({ erp, desk, consents, bookingSource, privacyPolicyUrl, defaultServiceIds, salonTimeZone }) {
   // What was already passed to staff per booking, so a model re-calling the tool on "ok" adds nothing twice.
   const passed = new Map()
 
@@ -42,7 +43,7 @@ export function createBookingService({ erp, desk, consents, bookingSource, priva
     })
     return { services, note: addedNote }
   }
-  async function prepare({ service_ids, branch_id, date, time, guests, full_name, mobile, note }) {
+  async function prepare({ service_ids, branch_id, date, time, guests, full_name, mobile, note, another_visit }) {
     const name = normalizeName(full_name) || "Khách"
     const phone = normalizeMobile(mobile)
     if (!name || !phone) {
@@ -110,6 +111,16 @@ export function createBookingService({ erp, desk, consents, bookingSource, priva
         status: "already_booked",
         booking: bookingReceipt(booked),
         request: { full_name: name, mobile: phone, service: service.name, branch: branch.name, branch_address: branch.address, date, weekday, time, guests, note, existing_code: booked.booking_code },
+      }
+    }
+    // Another time while a booking is still ahead is a change or a second visit; only the guest knows which.
+    const now = nowIn(salonTimeZone).slice(0, 16)
+    const upcoming = existing.filter((booking) => booking.status !== "CANCELLED" && booking.start_time?.slice(0, 16) > now)
+    if (!booked && upcoming.length > 0 && !another_visit) {
+      return {
+        status: "has_booking",
+        bookings: upcoming.map((booking) => bookingReceipt(booking)),
+        detail: "Nothing was booked. They already have the booking(s) above: ask in one short sentence whether they want to move it to the new time or book another visit too. Move = reschedule_booking. Another visit = call create_booking again with another_visit true.",
       }
     }
     if (!slots.some((slot) => slot.slice(11, 16) === time)) {
