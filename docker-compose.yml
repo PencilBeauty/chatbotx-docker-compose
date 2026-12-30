@@ -13,7 +13,7 @@ x-depends-datastores: &depends-datastores
 
 x-environment: &common-vars
   BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET in .env}
-  APP_NAME: ${APP_NAME:-Pencil Nails}
+  APP_NAME: "${APP_NAME:-Chatbot | Pencil Nails}"
   BETTER_AUTH_URL: ${BETTER_AUTH_URL}
   DATABASE_URL: postgresql://chatbotx:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/chatbotx?schema:public
   DATABASE_POOL_MAX: ${DATABASE_POOL_MAX:-8}
@@ -126,7 +126,7 @@ services:
 
   builder:
     <<: [ *network, *depends-datastores ]
-    image: ghcr.io/pencilbeauty/chatbotx-builder:1.28.0-pencil.3
+    image: ghcr.io/pencilbeauty/chatbotx-builder:1.28.0-pencil.4
     platform: linux/amd64
     restart: unless-stopped
     environment:
